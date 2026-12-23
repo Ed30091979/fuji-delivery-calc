@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fuji · Гибридная модель доставки (Пн–Чт 10–17 −50% · Вечера и Пт–Вс 199–99–49/0 ₽)</title>
+  <title>Fuji · Сценарий 2 — Гибридная доставка (−50% в будни днём + 199–99–49 ₽)</title>
   <style>
     :root {
       --navy: #1B365D; --blue: #2C5282; --teal: #0D655E;
@@ -21,26 +21,34 @@
       font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
       font-size: 13px; line-height: 1.44; color: var(--text); background: var(--bg);
     }
-    .page { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 13px; }
+    .page { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 13px; }
     .hero {
       background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 58%, var(--teal) 100%);
       color: #FFF; border-radius: var(--radius); padding: 18px 22px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
       box-shadow: var(--shadow);
     }
-    .hero h1 { margin: 0 0 4px 0; font-size: 19.5px; font-weight: 700; letter-spacing: -0.01em; }
-    .hero p { margin: 0; font-size: 12.2px; color: #DCE6F1; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .hero h1 { margin: 0 0 4px 0; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+    .hero p { margin: 0; font-size: 12px; color: #DCE6F1; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
     .btn {
       border: 1px solid #FFF; background: #FFF; color: var(--navy);
-      padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 6.5px 11px; border-radius: 8px; font-size: 11.8px; font-weight: 700;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
     }
     .btn:hover { background: #E8EEF5; }
     .btn-ghost {
       border: 1px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.14); color: #FFF;
     }
     .btn-ghost:hover { background: rgba(255,255,255,0.24); }
-    .btn-ok { background: var(--green); border-color: var(--green); color: #FFF; }
+    .btn-reset {
+      border: 1px solid var(--border); background: #FFF; color: var(--navy);
+      padding: 5px 11px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-reset:hover { background: var(--soft); border-color: var(--navy); }
+    .btn-reset.hero-reset { border-color: #FDE68A; background: #FFF8E1; color: #92400E; }
+    .btn-reset.hero-reset:hover { background: #FEF3C7; }
+    .btn-ok { background: var(--green) !important; border-color: var(--green) !important; color: #FFF !important; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 14px 17px; box-shadow: var(--shadow);
@@ -51,139 +59,175 @@
     .kpi.k-red { border-top-color: var(--red); }
     .kpi.k-amber { border-top-color: #D97706; }
     .kpi.k-teal { border-top-color: var(--teal); }
-    .kpi-label { font-size: 11.2px; color: var(--muted); font-weight: 600; margin-bottom: 3px; }
-    .kpi-val { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
-    .kpi-sub { font-size: 11.2px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 3px; }
+    .kpi-val { font-size: 19.5px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
     .pos { color: var(--green); font-weight: 700; }
     .neg { color: var(--red); font-weight: 700; }
     .verdict {
-      border-radius: 10px; padding: 10px 14px; font-size: 12.7px; border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 14px; font-size: 12.5px; border: 1px solid var(--border);
       background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber);
     }
     .verdict.ok { background: var(--green-bg); border-color: var(--green-bd); color: var(--green); }
     .verdict.bad { background: var(--red-bg); border-color: var(--red-bd); color: var(--red); }
+    .sec-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      margin: 0 0 10px 0;
+    }
     h2.sec-title {
-      margin: 0 0 9px 0; font-size: 14px; font-weight: 700; color: var(--navy);
+      margin: 0; font-size: 13.8px; font-weight: 700; color: var(--navy);
       display: flex; align-items: center; gap: 8px;
     }
     .sec-num {
-      display: inline-flex; width: 21px; height: 21px; border-radius: 6px;
-      background: var(--navy); color: #FFF; font-size: 11.2px; align-items: center; justify-content: center;
+      display: inline-flex; width: 22px; height: 22px; border-radius: 6px;
+      background: var(--navy); color: #FFF; font-size: 11px; align-items: center; justify-content: center;
       font-weight: 700; flex-shrink: 0;
     }
     .sec-num.teal { background: var(--teal); }
-    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 11px; }
-    .preset {
-      border: 1px solid var(--border); background: var(--soft); color: var(--text);
-      padding: 5.5px 11px; border-radius: 999px; font-size: 11.6px; font-weight: 600; cursor: pointer;
+    .dirty-pill {
+      display: none; padding: 2px 8px; border-radius: 999px; font-size: 10.6px; font-weight: 700;
+      background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd);
     }
-    .preset:hover { background: #DCE6F1; }
-    .preset.active { background: var(--navy); color: #FFF; border-color: var(--navy); }
-    .preset.rec-btn { border-color: var(--green-bd); background: var(--green-bg); color: var(--green); }
-    .preset.rec-btn.active { background: var(--green); color: #FFF; border-color: var(--green); }
-    .tz-badge {
-      grid-column: 1 / -1;
-      background: #FFF; border: 1px solid var(--border); border-left: 3px solid var(--blue);
-      border-radius: 7px; padding: 6px 10px; font-size: 11.6px; color: var(--navy);
+    .dirty-pill.show { display: inline-block; }
+    .inputs-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+    .in-box {
+      border: 1px solid var(--border); border-top: 3px solid var(--navy);
+      border-radius: 9px; padding: 8px 10px; background: #FAFBFD; font-size: 11px; line-height: 1.38;
+      font-variant-numeric: tabular-nums;
     }
-    .tz-badge.teal { border-left-color: var(--teal); }
-    .levers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .in-box.t-teal { border-top-color: var(--teal); background: #F5FBF9; border-color: #B7DFD8; }
+    .in-box.t-blue { border-top-color: var(--blue); }
+    .in-box.t-amber { border-top-color: #D97706; background: #FFFDF5; }
+    .in-tag {
+      display: inline-block; margin-bottom: 3px; padding: 1px 6px; border-radius: 999px;
+      font-size: 9.7px; font-weight: 700; background: var(--soft); color: var(--navy);
+      border: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.02em;
+    }
+    .in-box.t-teal .in-tag { background: #DDF3EE; color: var(--teal); border-color: #9AD5C8; }
+    .in-box h4 { margin: 0 0 3px 0; font-size: 11.7px; color: var(--navy); }
+    .calc-strip {
+      margin-top: 9px; padding: 7px 11px; border-radius: 8px;
+      background: var(--soft); border: 1px solid var(--border); border-left: 3px solid var(--teal);
+      font-size: 11.1px; line-height: 1.48; font-variant-numeric: tabular-nums; color: var(--text);
+    }
+    .calc-strip b { color: var(--navy); }
+    .levers-1 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .levers-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
     .lever-panel {
-      background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 9px 12px;
+      background: #FAFBFD; border: 1px solid var(--border); border-top: 3px solid var(--blue);
+      border-radius: 10px; padding: 11px 13px; display: flex; flex-direction: column; gap: 9px;
     }
+    .lever-panel.teal { border-top-color: var(--teal); background: #F5FBF9; border-color: #B7DFD8; }
+    .panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 11px; }
     .lever-panel h3 {
-      grid-column: 1 / -1; margin: 0 0 1px 0; font-size: 12.5px; color: var(--navy);
+      margin: 0; font-size: 12.6px; color: var(--navy);
       border-bottom: 1px solid var(--border); padding-bottom: 4px;
+      display: flex; justify-content: space-between; align-items: baseline; gap: 6px;
     }
+    .tz-note {
+      background: #FFF; border: 1px solid var(--border); border-left: 3px solid var(--blue);
+      border-radius: 6px; padding: 5px 9px; font-size: 11px; color: var(--navy);
+    }
+    .lever-panel.teal .tz-note { border-left-color: var(--teal); }
+    .ctrl { display: flex; flex-direction: column; gap: 2px; }
     .ctrl label {
-      display: flex; justify-content: space-between; font-size: 11.2px; font-weight: 600; margin-bottom: 2px; gap: 4px;
+      display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; font-weight: 600; gap: 5px;
     }
     .ctrl .cv { color: var(--navy); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ctrl .def-hint { font-size: 10px; color: var(--muted); font-weight: 400; margin-left: 3px; }
     .ctrl input[type="range"] { width: 100%; accent-color: var(--navy); cursor: pointer; margin: 2px 0; }
     .ctrl select {
       width: 100%; padding: 5px 7px; border: 1px solid var(--border); border-radius: 6px;
-      background: #FFF; font-size: 11.6px; font-weight: 600; color: var(--text);
+      background: #FFF; font-size: 11.4px; font-weight: 600; color: var(--text);
     }
+    .abs-badge {
+      background: #FFF; border: 1px solid var(--border); border-left: 3px solid var(--blue);
+      border-radius: 6px; padding: 4px 8px; font-size: 10.6px; color: var(--text);
+      font-variant-numeric: tabular-nums; line-height: 1.34;
+    }
+    .lever-panel.teal .abs-badge { border-left-color: var(--teal); }
+    .toggles-bar {
+      margin-top: 10px; padding: 8px 11px; border-radius: 8px;
+      background: var(--soft); border: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; font-size: 11.3px;
+    }
+    .toggles-bar label {
+      display: flex; align-items: center; gap: 5px; cursor: pointer; color: var(--text); font-weight: 600;
+    }
+    .toggles-bar input[type="checkbox"] { accent-color: var(--navy); width: 14px; height: 14px; cursor: pointer; }
+    .fixed-pill {
+      padding: 2px 8px; border-radius: 999px; font-size: 10.7px; font-weight: 700;
+      background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd);
+    }
+    .reset-hint { font-size: 10.6px; color: var(--muted); }
     .two-col { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.7px; font-variant-numeric: tabular-nums; }
+    th {
+      background: var(--navy); color: #FFF; padding: 7px 8px; text-align: right;
+      font-weight: 600; font-size: 11px; border: 1px solid #2A466D; white-space: nowrap;
+    }
+    th.teal { background: var(--teal); border-color: #0B554F; }
+    th:first-child { text-align: left; }
+    td { padding: 6px 8px; border: 1px solid var(--border); text-align: right; vertical-align: middle; }
+    td:first-child { text-align: left; font-weight: 500; }
+    tr:nth-child(even) td { background: #F9FBFD; }
+    tr.sub-row td { background: var(--soft) !important; font-weight: 700; }
+    tr.tot-row td { background: #E4ECF5 !important; font-weight: 700; border-top: 2px solid var(--navy); border-bottom: 2px solid var(--navy); }
+    .row-sub { display: block; font-size: 10.2px; color: var(--muted); font-weight: 400; line-height: 1.28; margin-top: 1px; }
     .assump-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .assump-box {
       border: 1px solid var(--border); border-top: 3px solid var(--blue);
-      border-radius: 9px; padding: 10px 12px; background: #FAFBFD; font-size: 11.9px;
+      border-radius: 9px; padding: 10px 12px; background: #FAFBFD; font-size: 11.6px; line-height: 1.4;
     }
     .assump-box.warn { border-top-color: #D97706; background: #FFFDF5; }
     .assump-box.ok { border-top-color: var(--teal); }
-    .assump-box h4 { margin: 0 0 4px 0; font-size: 12.3px; color: var(--navy); }
+    .assump-box h4 { margin: 0 0 4px 0; font-size: 12.1px; color: var(--navy); }
     .assump-tag {
       display: inline-block; margin-bottom: 5px; padding: 2px 7px; border-radius: 999px;
-      font-size: 10.8px; font-weight: 700; background: var(--soft); color: var(--navy); border: 1px solid var(--border);
+      font-size: 10.3px; font-weight: 700; background: var(--soft); color: var(--navy); border: 1px solid var(--border);
     }
-    .assump-box.warn .assump-tag { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
-    .assump-box.ok .assump-tag { background: var(--green-bg); color: var(--green); border-color: var(--green-bd); }
-    .tbl-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 11.9px; }
-    th, td {
-      padding: 6.5px 8px; border-bottom: 1px solid var(--border); text-align: right;
-      font-variant-numeric: tabular-nums; vertical-align: middle;
+    .footer { text-align: center; font-size: 10.8px; color: var(--muted); padding: 4px 0 6px; }
+    @media (max-width: 1040px) {
+      .kpi-grid, .inputs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .levers-1, .levers-2, .two-col, .assump-grid, .panel-grid { grid-template-columns: 1fr; }
     }
-    th:first-child, td:first-child { text-align: left; }
-    thead th { background: var(--navy); color: #FFF; font-size: 11.3px; font-weight: 600; }
-    thead th.teal { background: var(--teal); }
-    tbody tr.hl td { background: var(--soft); font-weight: 700; }
-    tbody tr.rec td { background: var(--green-bg); font-weight: 600; border-top: 1px solid var(--green-bd); border-bottom: 1px solid var(--green-bd); }
-    tbody tr.active-row td { background: var(--amber-bg); font-weight: 600; }
-    .prop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .prop-card {
-      border: 1px solid var(--border); border-left: 4px solid var(--teal);
-      border-radius: 9px; padding: 9px 12px; background: #FFF; font-size: 11.9px;
-    }
-    .prop-card b { color: var(--text); display: block; margin-bottom: 2px; }
-    .prop-card .eff { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd); }
-    .prop-card.warn { border-left-color: #D97706; background: #FFFDF5; }
-    .prop-card.warn .eff { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
-    .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.8px; font-weight: 700; white-space: nowrap; }
-    .pill-ok { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd); }
-    .pill-bad { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
-    .footer { font-size: 11.2px; color: var(--muted); text-align: center; padding: 2px 0 6px; }
-    @media (max-width: 980px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .levers-grid, .two-col, .assump-grid, .prop-grid { grid-template-columns: 1fr; }
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      .kpi-grid, .inputs-grid { grid-template-columns: 1fr; }
     }
     @media print {
-      body { background: #FFF; padding: 0; font-size: 9.5px; }
-      .page { max-width: 100%; gap: 6px; }
-      .card { box-shadow: none; padding: 8px 10px; break-inside: avoid; }
-      .hero { padding: 9px 12px; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .hero-actions, .presets, .levers-grid { display: none; }
-      thead th, .sec-num, .pill, .prop-card .eff, tr.rec td, tr.active-row td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      @page { size: A4 landscape; margin: 5mm; }
+      body { background: #FFF; padding: 0; font-size: 10px; }
+      .page { max-width: 100%; gap: 7px; }
+      .card { box-shadow: none; break-inside: avoid; padding: 8px 11px; }
+      .hero-actions, .btn-reset, .dirty-pill, .reset-hint { display: none !important; }
+      .hero { padding: 11px 14px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
-  </style>
+</style>
 </head>
 <body>
 <div class="page">
-
-  <!-- HERO -->
-  <div class="hero">
+  <header class="hero">
     <div>
-      <h1>Fuji · Гибридная модель доставки (строго по ТЗ)</h1>
-      <p><b>Пн–Чт 10:00–17:00:</b> скидка 50% на доставку &nbsp;·&nbsp; <b>Вечера Пн–Чт (вне 10–17) + Пт, Сб, Вс полностью:</b> шкала 199–99–49 ₽ (опция: 199–99–0 ₽)</p>
+      <h1>Fuji · Сценарий 2: Гибридная доставка (будни −50% + 199–99–49 ₽)</h1>
+      <p>Пн–Чт 10–17: −50% на доставку · Вечера Пн–Чт + Пт, Сб, Вс полностью: шкала 199–99–49 ₽ (опция: 199–99–0 ₽) · Данные проекта fuji_new</p>
     </div>
     <div class="hero-actions">
-      <button class="btn btn-ghost" id="btnShare" onclick="copyShareLink()">Скопировать ссылку с настройками</button>
-      <button class="btn" onclick="window.print()">Печать / PDF</button>
+      <a class="btn btn-ghost" href="weekday50.html" data-alt="weekday50.html">← Сценарий 1 (Будни −50%)</a>
+      <button class="btn-reset hero-reset" id="btnResetTop" type="button">↺ Сбросить к исходным</button>
+      <button class="btn btn-ghost" id="btnCopy" type="button">Скопировать ссылку</button>
+      <button class="btn" onclick="window.print()" type="button">Печать / PDF</button>
     </div>
-  </div>
+  </header>
 
-  <!-- KPI STRIP -->
-  <div class="kpi-grid">
+  <section class="kpi-grid">
     <div class="card kpi k-red">
       <div class="kpi-label">Δ чистой прибыли без роста (с добором)</div>
       <div class="kpi-val neg" id="kpiNp0">—</div>
       <div class="kpi-sub" id="kpiNp0Sub">—</div>
     </div>
     <div class="card kpi" id="kpiNpCard">
-      <div class="kpi-label">Δ чистой прибыли при выбранном сценарии</div>
+      <div class="kpi-label">Δ чистой прибыли при выбранных параметрах</div>
       <div class="kpi-val" id="kpiNp">—</div>
       <div class="kpi-sub" id="kpiNpSub">—</div>
     </div>
@@ -192,215 +236,200 @@
       <div class="kpi-val" id="kpiBeOrd">—</div>
       <div class="kpi-sub" id="kpiBeOrdSub">—</div>
     </div>
-    <div class="card kpi k-teal">
+    <div class="card k-teal kpi">
       <div class="kpi-label">Экономия 199–99–49 ₽ против 199–99–0 ₽</div>
       <div class="kpi-val pos" id="kpiWin49">—</div>
-      <div class="kpi-sub">в месяц чистой прибыли (при тех же порогах)</div>
+      <div class="kpi-sub">чистой прибыли в месяц при тех же порогах</div>
     </div>
-  </div>
+  </section>
 
-  <div class="verdict" id="verdictBar"></div>
+  <div class="verdict" id="verdictBar">Загрузка расчёта…</div>
 
-  <!-- BLOCK 1: INTERACTIVE LEVERS (FIXED TЗ SCHEDULE) -->
-  <div class="card">
-    <h2 class="sec-title"><span class="sec-num">1</span>Параметры и пороги (график зафиксирован по ТЗ)</h2>
-    <div class="presets">
-      <button class="preset active" data-preset="tz_49">Базовые настройки ТЗ (199–99–49 ₽)</button>
-      <button class="preset" data-preset="tz_0">Опция шкалы 199–99–0 ₽ (те же пороги)</button>
-      <button class="preset rec-btn" data-preset="opt">Оптимизация порогов (2 000 ₽ + 3 500/3 769 ₽)</button>
-      <button class="preset" data-preset="opus">Прежние допущения (+2% / +2% чек / 22%)</button>
-    </div>
-
-    <div class="levers-grid">
-      <div class="lever-panel">
-        <h3>Блок А · Дневная скидка на доставку</h3>
-        <div class="tz-badge">Фиксировано по ТЗ: <b>Понедельник–Четверг, 10:00–17:00, скидка 50%</b> · 7 902 зак./мес.</div>
-        <div class="ctrl" style="grid-column: 1 / -1;">
-          <label><span>Минимальный чек еды для скидки 50%</span></label>
-          <select id="dayMinChk">
-            <option value="0" selected>0 ₽ — любой чек (по ТЗ, стимула роста чека нет)</option>
-            <option value="1500">1 500 ₽ — отсечь малые обеденные чеки</option>
-            <option value="1800">1 800 ₽</option>
-            <option value="2000">2 000 ₽ — рекомендуемый порог добора</option>
-            <option value="2500">2 500 ₽</option>
-          </select>
-        </div>
-        <div class="ctrl">
-          <label><span>Прирост заказов днём</span><span class="cv" id="vDayOrd">+2,5%</span></label>
-          <input id="dayOrd" type="range" min="0" max="8" step="0.5" value="2.5" />
-        </div>
-        <div class="ctrl">
-          <label><span>Рост чека днём (без порога=0%)</span><span class="cv" id="vDayChk">0,0%</span></label>
-          <input id="dayChk" type="range" min="0" max="6" step="0.5" value="0.0" />
-        </div>
+  <!-- BLOCK 00 -->
+  <section class="card">
+    <h2 class="sec-title" style="margin-bottom:9px;"><span class="sec-num teal">00</span>Исходная база, расходы на заказ и проверка «на пальцах»</h2>
+    <div class="inputs-grid">
+      <div class="in-box">
+        <span class="in-tag">Весь канал доставки</span>
+        <h4>47 032 зак. / 36 223 гостя в мес.</h4>
+        Факт <b>fuji_new</b> (июнь–нояб. 2026, 282 194 зак.).<br/>
+        Чек без дост.: <b>2 440,31 ₽</b> · чистая еда: <b>2 312,71 ₽</b>. Прибыль P&amp;L: <b>14,75 млн ₽/мес.</b>
       </div>
+      <div class="in-box t-blue">
+        <span class="in-tag">Блок А · Пн–Чт 10:00–17:00</span>
+        <h4>7 902 зак. / 7 161 гость (16,8%)</h4>
+        Скидка −50%. Чек выборки без дост.: <b>2 544,24 ₽</b> (база % роста чека днём), еда: <b>2 418,58 ₽</b>, тариф: <b>202,97 ₽</b>.
+      </div>
+      <div class="in-box t-teal">
+        <span class="in-tag">Блок Б · Вечера + Пт–Вс (199 ₽)</span>
+        <h4>35 309 зак. / 28 342 гостя (75,1%)</h4>
+        База для шкалы 199–99–49/0 ₽ (всего в окне 39 131 зак., вкл. пояса). Ср. чистая еда: <b>2 271,89 ₽</b> (база порогов T1/T2).
+      </div>
+      <div class="in-box t-amber" id="inCostTile">
+        <span class="in-tag">Расходы на 1 новый заказ</span>
+        <h4>Загрузка…</h4>
+      </div>
+    </div>
+    <div class="calc-strip" id="calcStrip">Проверка арифметики загружается…</div>
+  </section>
 
-      <div class="lever-panel">
-        <h3>Блок Б · Динамическая доставка</h3>
-        <div class="tz-badge teal">Фиксировано по ТЗ: <b>вечера Пн–Чт (вне 10–17) + Пт, Сб, Вс полностью</b> · 35 309 зак. (199 ₽)/мес.</div>
-        <div class="ctrl">
-          <label><span>Опция шкалы тарифа</span></label>
-          <select id="feeTop">
-            <option value="49" selected>199–99–49 ₽ (основная по ТЗ)</option>
-            <option value="0">199–99–0 ₽ (опция сравнения)</option>
-          </select>
-        </div>
-        <div class="ctrl">
-          <label><span>Блюдо добора</span><span class="cv" id="vDishP">269 ₽</span></label>
-          <input id="dishP" type="range" min="150" max="500" step="1" value="269" />
-        </div>
-        <div class="ctrl">
-          <label><span>Порог T1 (тариф 99 ₽)</span><span class="cv" id="vT1">3 100 ₽</span></label>
-          <input id="t1" type="range" min="2000" max="4500" step="50" value="3100" />
-        </div>
-        <div class="ctrl">
-          <label><span>Порог T2 (49 / 0 ₽)</span><span class="cv" id="vT2">3 769 ₽</span></label>
-          <input id="t2" type="range" min="2500" max="5000" step="1" value="3769" />
-        </div>
-        <div class="ctrl">
-          <label><span>Отклик 199→99 ₽ (выг. 100 ₽)</span><span class="cv" id="vTake1">18%</span></label>
-          <input id="take1" type="range" min="0" max="50" step="1" value="18" />
-        </div>
-        <div class="ctrl">
-          <label><span>Отклик 99→<span id="lblTopFee">49</span> ₽</span><span class="cv" id="vTake2">10%</span></label>
-          <input id="take2" type="range" min="0" max="50" step="1" value="10" />
-        </div>
-        <div class="ctrl" style="grid-column: 1 / -1;">
-          <label><span>Прирост новых заказов в зоне динамической шкалы (83,6% чеков остаются на 199 ₽)</span><span class="cv" id="vEveOrd">+1,2%</span></label>
-          <input id="eveOrd" type="range" min="0" max="5" step="0.1" value="1.2" />
-        </div>
+  <!-- SECTION 1: LEVERS (NO EXTRA VARIANTS!) -->
+  <section class="card">
+    <div class="sec-head">
+      <h2 class="sec-title">
+        <span class="sec-num">1</span>Параметры Гибрида — рядом с каждым % сразу виден абсолют и выборка
+        <span class="dirty-pill" id="dirtyBadge">Изменено</span>
+      </h2>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="reset-hint">Двойной клик по ползунку — вернуть его исходное значение</span>
+        <button class="btn-reset" id="btnResetSec" type="button">↺ Сбросить к исходным</button>
       </div>
     </div>
 
-    <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:11.6px;color:var(--muted);">
-      <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--text);font-weight:600;">
-        <input type="checkbox" id="acqOn" checked style="accent-color:var(--navy);width:14px;height:14px;" />
-        Учитывать маркетинг привлечения 100 ₽ / новый заказ
-      </label>
-      <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--text);font-weight:600;">
-        <input type="checkbox" id="dayKNew90" checked style="accent-color:var(--navy);width:14px;height:14px;" />
-        Чек нового дневного заказа 90% от среднего (выкл. = 100%)
-      </label>
-      <span>База канала: <b>47 032 зак./мес.</b> · Прибыль P&amp;L: <b>14,75 млн ₽/мес.</b> · Налог: <b>22%</b></span>
-    </div>
-  </div>
+    <div class="levers-2">
+      <div class="lever-panel">
+        <h3><span>Блок А · Будни днём (−50%)</span></h3>
+        <div class="tz-note"><b>Пн–Чт, 10:00–17:00</b> · база 7 902 зак. / 7 161 гость · чек без дост. 2 544 ₽</div>
+        <div class="panel-grid">
+          <div class="ctrl" style="grid-column:1 / -1;">
+            <label><span>Мин. чек еды для скидки −50%</span><span class="def-hint">исх. 0 ₽</span></label>
+            <select id="dayMinChk">
+              <option value="0" selected>0 ₽ — любой чек (база ТЗ)</option>
+              <option value="1500">1 500 ₽</option>
+              <option value="1800">1 800 ₽</option>
+              <option value="2000">2 000 ₽</option>
+              <option value="2500">2 500 ₽</option>
+            </select>
+            <div class="abs-badge" id="absMinChk">—</div>
+          </div>
+          <div class="ctrl">
+            <label><span>Рост заказов выборки</span><span class="cv" id="vDayOrd">+2,5%</span></label>
+            <input id="dayOrd" type="range" min="0" max="8" step="0.5" value="2.5" title="Двойной клик — вернуть +2,5%" />
+            <div class="abs-badge" id="absDayOrd">—</div>
+          </div>
+          <div class="ctrl">
+            <label><span>Рост чека (2 544 ₽)</span><span class="cv" id="vDayChk">0,0%</span></label>
+            <input id="dayChk" type="range" min="0" max="6" step="0.5" value="0.0" title="Двойной клик — вернуть 0,0%" />
+            <div class="abs-badge" id="absDayChk">—</div>
+          </div>
+          <div class="ctrl">
+            <label><span>Отклик добора днём</span><span class="cv" id="vDayTake">18%</span></label>
+            <input id="dayTake" type="range" min="0" max="50" step="1" value="18" title="Двойной клик — вернуть 18%" />
+            <div class="abs-badge" id="absDayTake">—</div>
+          </div>
+          <div class="ctrl">
+            <label><span>Чек нов. зак. (% от ср.)</span><span class="cv" id="vDayKNew">90%</span></label>
+            <input id="dayKNew" type="range" min="60" max="110" step="5" value="90" title="Двойной клик — вернуть 90%" />
+            <div class="abs-badge" id="absDayKNew">—</div>
+          </div>
+        </div>
+      </div>
 
-  <!-- BLOCK 2: ECONOMICS + BREAK-EVEN -->
-  <div class="two-col">
+      <div class="lever-panel teal">
+        <h3><span>Блок Б · Вечера Пн–Чт + Пт–Вс (шкала)</span></h3>
+        <div class="tz-note"><b>Вечера Пн–Чт + Пт, Сб, Вс целиком</b> · база 199 ₽: 35 309 зак. / 28 342 гостя</div>
+        <div class="panel-grid">
+          <div class="ctrl">
+            <label><span>Опция верхней ступени</span><span class="def-hint">исх. 49 ₽</span></label>
+            <select id="feeTop">
+              <option value="49" selected>199–99–49 ₽ (основная)</option>
+              <option value="0">199–99–0 ₽ (опция)</option>
+            </select>
+          </div>
+          <div class="ctrl">
+            <label><span>Блюдо добора</span><span class="cv" id="vDishP">269 ₽</span></label>
+            <input id="dishP" type="range" min="150" max="500" step="1" value="269" title="Двойной клик — вернуть 269 ₽" />
+          </div>
+          <div class="ctrl">
+            <label><span>Порог T1 (99 ₽)</span><span class="cv" id="vT1">3 100 ₽</span></label>
+            <input id="t1" type="range" min="2000" max="4500" step="50" value="3100" title="Двойной клик — вернуть 3 100 ₽" />
+            <div class="abs-badge" id="absT1">—</div>
+          </div>
+          <div class="ctrl">
+            <label><span>Порог T2 (<span id="lblTopFee">49</span> ₽)</span><span class="cv" id="vT2">3 769 ₽</span></label>
+            <input id="t2" type="range" min="2500" max="5000" step="1" value="3769" title="Двойной клик — вернуть 3 769 ₽" />
+            <div class="abs-badge" id="absT2">—</div>
+          </div>
+          <div class="ctrl">
+            <label><span>Отклик 199→99 ₽</span><span class="cv" id="vTake1">18%</span></label>
+            <input id="take1" type="range" min="0" max="50" step="1" value="18" title="Двойной клик — вернуть 18%" />
+            <div class="abs-badge" id="absTake1">—</div>
+          </div>
+          <div class="ctrl">
+            <label><span>Отклик 99→<span id="lblTopFee2">49</span> ₽</span><span class="cv" id="vTake2">10%</span></label>
+            <input id="take2" type="range" min="0" max="50" step="1" value="10" title="Двойной клик — вернуть 10%" />
+            <div class="abs-badge" id="absTake2">—</div>
+          </div>
+          <div class="ctrl" style="grid-column:1 / -1;">
+            <label><span>Рост новых заказов базы 199 ₽ (35 309 зак.)</span><span class="cv" id="vEveOrd">+1,2%</span></label>
+            <input id="eveOrd" type="range" min="0" max="5" step="0.1" value="1.2" title="Двойной клик — вернуть +1,2%" />
+            <div class="abs-badge" id="absEveOrd">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toggles-bar">
+      <span class="fixed-pill">Постоянные расходы сети (аренда, ЖКХ, штат) = 0 ₽ — не включены</span>
+      <label><input type="checkbox" id="kitOn" checked /> ФОТ кухни 60 ₽ / новый заказ <span style="font-weight:400;color:var(--muted)">(выкл. = 0 ₽ при резерве текущей смены)</span></label>
+      <label><input type="checkbox" id="acqOn" checked /> Маркетинг 100 ₽ / новый заказ <span style="font-weight:400;color:var(--muted)">(выкл. = 0 ₽ при органике)</span></label>
+    </div>
+  </section>
+
+  <!-- SECTIONS 2 & 3 -->
+  <section class="two-col">
     <div class="card">
-      <h2 class="sec-title"><span class="sec-num">2</span>Экономика за средний месяц (выбранный сценарий)</h2>
+      <h2 class="sec-title" style="margin-bottom:9px;"><span class="sec-num">2</span>Экономика Гибрида за средний месяц</h2>
       <div class="tbl-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>Показатель</th>
-              <th>Пн–Чт 10–17 (−50%)</th>
-              <th>Вечера + Пт–Вс</th>
-              <th class="teal">ИТОГО</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Показатель</th><th>Пн–Чт 10–17</th><th>Шкала</th><th class="teal">ИТОГО Гибрид</th></tr></thead>
           <tbody id="ecoBody"></tbody>
         </table>
       </div>
     </div>
-
     <div class="card">
-      <h2 class="sec-title"><span class="sec-num">3</span>Точки безубыточности (сколько нужно до 0 ₽)</h2>
+      <h2 class="sec-title" style="margin-bottom:9px;"><span class="sec-num teal">3</span>Точки безубыточности (до 0 ₽)</h2>
       <div class="tbl-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>Рычаг выхода в 0 ₽</th>
-              <th>Пн–Чт 10–17</th>
-              <th>Шкала</th>
-              <th class="teal">Весь проект</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Рычаг выхода в 0 ₽</th><th>Пн–Чт 10–17</th><th>Шкала</th><th class="teal">Весь Гибрид</th></tr></thead>
           <tbody id="beBody"></tbody>
         </table>
       </div>
-      <div style="margin-top:7px;font-size:11.3px;color:var(--muted);">
-        *Показывает необходимый объём для самоокупаемости каждого блока или всего запуска целиком.
-      </div>
     </div>
-  </div>
+  </section>
 
-  <!-- BLOCK 4: DIRECT COMPARISON 199-99-49 VS 199-99-0 -->
-  <div class="card">
-    <h2 class="sec-title"><span class="sec-num teal">4</span>Прямое сравнение шкал 199–99–49 ₽ и 199–99–0 ₽ при выбранном сценарии</h2>
-    <div class="tbl-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Вариант в рамках графика ТЗ</th>
-            <th>Δ выручки</th>
-            <th>Δ платы дост.</th>
-            <th>Δ приб. без роста</th>
-            <th>Δ приб. при выбр. сц.</th>
-            <th>Нужно нов. зак.</th>
-            <th>Экв. доборов</th>
-            <th>Статус</th>
-          </tr>
-        </thead>
-        <tbody id="cmpBody"></tbody>
-      </table>
-    </div>
-  </div>
+  <!-- SECTION 4: PLAIN LANGUAGE -->
+  <section class="card">
+    <h2 class="sec-title" style="margin-bottom:9px;"><span class="sec-num">4</span>Откуда взяты проценты роста и отклика — простыми словами</h2>
+    <div class="assump-grid" id="assumpGrid"></div>
+  </section>
 
-  <!-- BLOCK 5: GROUNDED ASSUMPTIONS -->
-  <div class="card">
-    <h2 class="sec-title"><span class="sec-num">5</span>Обоснование допущений по данным БД fuji_new (01.06–30.11.2026)</h2>
-    <div class="assump-grid">
-      <div class="assump-box warn">
-        <span class="assump-tag">Рост чека днём: 0,0% без порога</span>
-        <h4>Что реально побуждает увеличить чек</h4>
-        По анализу одних и тех же гостей (<b>paired_guests ≈ 1 150/мес.</b>, авг.–нояб. 2026) средний чек еды без порога равен <b>2 170 ₽</b>, а рост до <b>3 120 ₽ (+950 ₽)</b> и концентрация чеков возникают <b>только над рублёвым порогом акции</b>. Скидка 50% «на любой заказ» не даёт причины добавлять позиции. Реальный стимул днём — порог <b>1 800–2 000 ₽ + прогресс-бар в корзине</b>.
-      </div>
-      <div class="assump-box">
-        <span class="assump-tag">Отклик добора: 18% / 10%</span>
-        <h4>Разная мотивация на ступенях</h4>
-        На ступени <b>199 → 99 ₽</b> экономия гостя составляет <b>100 ₽</b> (37% цены блюда 269 ₽) — при виджете one-click добора в корзине реалистично <b>18%</b> (без виджета 5–7%). На ступени <b>99 → 49 ₽</b> нет якоря «Бесплатно», а экономия вдвое ниже (<b>50 ₽</b> = 1,3% от чека 3 769 ₽) → реалистично <b>~10%</b>.
-      </div>
-      <div class="assump-box ok">
-        <span class="assump-tag">Новые заказы: +2,5% днём / +1,2% шкала</span>
-        <h4>Оценка по переходу тарифа 01.06.2026</h4>
-        При росте тарифа <b>149 → 199 ₽ (+50 ₽)</b> доставка в июне снизилась на <b>−5,5%</b>, самовывоз вырос на <b>+5,8%</b> (~41% переток), а средний чек вырос на <b>+5,1%</b>. Поэтому −100 ₽ днём даёт ориентировочно <b>+2,5%</b> чистых заказов (чек 90%). На шкале для <b>83,6% заказов (&lt; 3 100 ₽)</b> тариф остаётся 199 ₽ → рост около <b>+1,2%</b> всей базы.
-      </div>
-    </div>
-  </div>
-
-  <!-- BLOCK 6: PRACTICAL RECOMMENDATIONS -->
-  <div class="card">
-    <h2 class="sec-title"><span class="sec-num teal">6</span>Рекомендации по настройке модели ТЗ</h2>
-    <div class="prop-grid" id="propGrid"></div>
-  </div>
-
-  <div class="footer">
-    Источник: PostgreSQL <b>fuji_new</b> (июнь–ноябрь 2026, 282 194 заказа) + P&amp;L Fuji. Все изменения порогов и допущений пересчитываются мгновенно в браузере без подключения к серверу.
-  </div>
+  <footer class="footer">
+    Fuji · Сценарий 2 (Гибридная доставка: −50% Пн–Чт 10–17 + 199–99–49/0 ₽) · Общая книга: «Fuji_Доставка_Два_Сценария_Экономическая_модель.xlsx» · Настройки сохраняются в ссылке.
+  </footer>
 </div>
 
 <script>
-const DB = {"meta":{"chan_ord":47032.333333333336,"chan_pay":124365989.5,"chan_fee":9592748.891666668,"chan_pnl":14750991.71666667,"sets_ratio":0.3187091987784397,"pack_per_199":0.022464776930264902,"addon_199_rev":126.54718169372188,"addon_199_contrib":89.62352850763727,"day_slice_idx":[2,3,4,5,6,7]},"slices":[{"c":"S01_MonThu_00_10","l":"Пн–Чт 00–10","d1":1,"d2":4,"h1":0,"h2":10,"wk":1,"mt":1,"o":385.0,"p":384.8333,"e":357.6667,"pr":255.33,"pay":1341886.33,"fee":78228.83,"fd":1207570.33,"fd199":1115793.33,"sets":42186.67,"svc":13445.21},{"c":"S02_Fri_00_10","l":"Пт 00–10","d1":5,"d2":5,"h1":0,"h2":10,"wk":1,"mt":0,"o":136.5,"p":136.5,"e":126.0,"pr":94.67,"pay":458293.33,"fee":27794.68,"fd":410821.83,"fd199":374106.83,"sets":14792.43,"svc":4761.06},{"c":"S03_MonThu_10_16","l":"Пн–Чт 10–16","d1":1,"d2":4,"h1":10,"h2":16,"wk":1,"mt":1,"o":6209.3333,"p":6179.6667,"e":5743.8333,"pr":1575.17,"pay":17069855.83,"fee":1259894.61,"fd":15033155.39,"fd199":13847284.83,"sets":552534.24,"svc":221969.5},{"c":"S04_Fri_10_16","l":"Пт 10–16","d1":5,"d2":5,"h1":10,"h2":16,"wk":1,"mt":0,"o":2409.6667,"p":2394.0,"e":2159.8333,"pr":752.0,"pay":6830788.67,"fee":491780.58,"fd":6024738.18,"fd199":5327894.17,"sets":227666.52,"svc":85719.38},{"c":"S05_MonThu_16_17","l":"Пн–Чт 16–17","d1":1,"d2":4,"h1":16,"h2":17,"wk":1,"mt":1,"o":1692.3333,"p":1685.5,"e":1555.8333,"pr":363.5,"pay":4637698.83,"fee":343927.21,"fd":4077640.5,"fd199":3738920.0,"sets":155116.41,"svc":60698.71},{"c":"S06_Fri_16_17","l":"Пт 16–17","d1":5,"d2":5,"h1":16,"h2":17,"wk":1,"mt":0,"o":772.3333,"p":769.0,"e":710.3333,"pr":175.33,"pay":2134402.17,"fee":156956.77,"fd":1873749.7,"fd199":1709742.33,"sets":75666.86,"svc":27833.5},{"c":"S07_MonThu_17_18","l":"Пн–Чт 17–18","d1":1,"d2":4,"h1":17,"h2":18,"wk":1,"mt":1,"o":2293.8333,"p":2286.8333,"e":2117.0,"pr":315.5,"pay":6133304.5,"fee":467011.32,"fd":5371855.62,"fd199":4938853.5,"sets":210715.69,"svc":83355.86},{"c":"S08_Fri_17_18","l":"Пт 17–18","d1":5,"d2":5,"h1":17,"h2":18,"wk":1,"mt":0,"o":1085.5,"p":1081.6667,"e":798.0,"pr":159.17,"pay":2965591.67,"fee":231735.31,"fd":2585046.66,"fd199":1876995.33,"sets":107543.05,"svc":41180.61},{"c":"S09_MonThu_18_24","l":"Пн–Чт 18–24","d1":1,"d2":4,"h1":18,"h2":24,"wk":1,"mt":1,"o":10770.0,"p":10735.6667,"e":10127.1667,"pr":516.5,"pay":26700956.83,"fee":2174425.96,"fd":23219763.67,"fd199":21798681.67,"sets":915296.06,"svc":390052.31},{"c":"S10_Fri_18_24","l":"Пт 18–24","d1":5,"d2":5,"h1":18,"h2":24,"wk":1,"mt":0,"o":4781.6667,"p":4764.6667,"e":4264.8333,"pr":233.5,"pay":12176270.17,"fee":976849.8,"fd":10586072.12,"fd199":9381024.67,"sets":436159.75,"svc":176783.16},{"c":"S11_SatSun_00_10","l":"Сб–Вс 00–10","d1":6,"d2":7,"h1":0,"h2":10,"wk":0,"mt":0,"o":380.5,"p":379.3333,"e":352.5,"pr":108.83,"pay":1038806.67,"fee":77326.72,"fd":912753.92,"fd199":833629.0,"sets":35006.02,"svc":13552.84},{"c":"S12_SatSun_10_17","l":"Сб–Вс 10–17","d1":6,"d2":7,"h1":10,"h2":17,"wk":0,"mt":0,"o":6817.5,"p":6792.6667,"e":6150.1667,"pr":1194.33,"pay":19159180.83,"fee":1395993.23,"fd":16844921.35,"fd199":14968001.83,"sets":668942.68,"svc":247922.74},{"c":"S13_SatSun_17_24","l":"Сб–Вс 17–24","d1":6,"d2":7,"h1":17,"h2":24,"wk":0,"mt":0,"o":9298.1667,"p":9265.8333,"e":8145.1667,"pr":455.17,"pay":23718953.67,"fee":1910823.87,"fd":20623963.94,"fd199":17892766.17,"sets":840228.07,"svc":342783.95}],"x":[0,1000,1010,1020,1030,1040,1050,1060,1070,1080,1090,1100,1110,1120,1130,1140,1150,1160,1170,1180,1190,1200,1210,1220,1230,1240,1250,1260,1270,1280,1290,1300,1310,1320,1330,1340,1350,1360,1370,1380,1390,1400,1410,1420,1430,1440,1450,1460,1470,1480,1490,1500,1510,1520,1530,1540,1550,1560,1570,1580,1590,1600,1610,1620,1630,1640,1650,1660,1670,1680,1690,1700,1710,1720,1730,1740,1750,1760,1770,1780,1790,1800,1810,1820,1830,1840,1850,1860,1870,1880,1890,1900,1910,1920,1930,1940,1950,1960,1970,1980,1990,2000,2010,2020,2030,2040,2050,2060,2070,2080,2090,2100,2110,2120,2130,2140,2150,2160,2170,2180,2190,2200,2210,2220,2230,2240,2250,2260,2270,2280,2290,2300,2310,2320,2330,2340,2350,2360,2370,2380,2390,2400,2410,2420,2430,2440,2450,2460,2470,2480,2490,2500,2510,2520,2530,2540,2550,2560,2570,2580,2590,2600,2610,2620,2630,2640,2650,2660,2670,2680,2690,2700,2710,2720,2730,2731,2740,2750,2760,2770,2780,2790,2800,2810,2820,2830,2831,2840,2850,2860,2870,2880,2890,2900,2910,2920,2930,2940,2950,2960,2970,2980,2990,3000,3010,3020,3030,3040,3050,3060,3070,3080,3090,3100,3110,3120,3130,3140,3150,3160,3170,3180,3190,3200,3210,3220,3230,3231,3240,3250,3260,3270,3280,3290,3300,3310,3320,3330,3334,3340,3350,3360,3370,3380,3390,3400,3410,3420,3430,3440,3445,3450,3460,3470,3480,3490,3500,3510,3520,3530,3540,3550,3560,3570,3580,3590,3600,3610,3620,3630,3640,3650,3660,3669,3670,3680,3690,3700,3710,3720,3730,3740,3750,3760,3769,3770,3780,3790,3800,3810,3820,3830,3840,3850,3860,3870,3880,3889,3890,3900,3910,3920,3930,3940,3950,3960,3970,3980,3990,4000,4010,4020,4030,4040,4050,4060,4070,4080,4090,4100,4110,4120,4130,4140,4150,4160,4170,4180,4188,4190,4200,4210,4220,4230,4240,4250,4260,4270,4280,4290,4300,4310,4320,4330,4340,4350,4360,4370,4380,4390,4400,4410,4420,4430,4440,4450,4460,4470,4480,4490,4500,4510,4520,4530,4540,4550,4560,4570,4580,4590,4600,4610,4620,4630,4640,4650,4660,4670,4680,4690,4700,4710,4720,4730,4740,4750,4760,4770,4780,4790,4800,4810,4820,4830,4840,4850,4860,4870,4880,4890,4900,4910,4920,4930,4940,4950,4960,4970,4980,4990,5000,5010,5020,5030,5040,5050,5060,5070,5080,5090,5100,5110,5120,5130,5140,5150,5160,5170,5180,5190,5200,5210,5220,5230,5240,5250,5260,5270,5280,5290,5300,5310,5320,5330,5340,5350,5360,5370,5380,5390,5400,5410,5420,5430,5440,5450,5460,5470,5480,5490,5500],"cdf":[[2146,2039,2032,2029,2026,2024,2019,2018,2014,2010,2006,1975,1974,1972,1971,1959,1956,1950,1946,1939,1939,1929,1926,1923,1922,1919,1918,1909,1907,1901,1900,1894,1890,1886,1884,1880,1876,1873,1870,1867,1864,1855,1851,1847,1844,1844,1843,1834,1829,1829,1817,1812,1810,1806,1801,1796,1788,1781,1773,1769,1766,1759,1756,1752,1748,1746,1743,1735,1730,1726,1724,1710,1706,1699,1691,1689,1685,1679,1673,1668,1664,1652,1648,1646,1633,1625,1622,1619,1614,1613,1602,1590,1589,1587,1585,1579,1578,1575,1572,1564,1562,1556,1553,1548,1541,1535,1527,1523,1518,1513,1509,1506,1481,1474,1472,1472,1464,1461,1455,1453,1445,1407,1383,1377,1373,1366,1356,1354,1349,1344,1339,1332,1329,1322,1321,1316,1298,1290,1285,1279,1272,1267,1260,1253,1241,1236,1226,1224,1220,1218,1215,1211,1209,1199,1196,1190,1188,1180,1179,1171,1170,1166,1161,1158,1155,1143,1139,1133,1128,1122,1117,1107,1105,1102,1091,1091,1087,1072,1070,1065,1061,1054,1048,1029,1023,1012,1012,1007,997,995,985,980,973,957,951,947,942,932,924,918,913,905,902,895,885,882,879,874,860,852,844,843,837,834,830,820,815,812,806,802,791,788,782,777,765,760,758,758,756,751,750,747,743,740,726,724,721,713,713,710,705,697,695,693,687,683,680,680,675,673,673,665,662,661,657,655,651,647,646,643,641,638,636,630,630,622,619,618,616,614,610,606,602,599,599,596,595,591,589,587,584,584,582,575,571,571,564,562,559,554,554,553,550,545,540,539,537,533,533,527,524,521,517,515,512,512,511,508,506,505,503,499,498,495,495,494,492,490,488,482,477,472,472,467,465,461,460,456,453,452,443,441,440,439,436,436,432,429,429,428,426,423,420,419,415,411,409,405,401,400,395,395,393,391,388,385,385,383,382,382,375,375,373,373,370,365,362,362,358,358,357,356,353,350,349,348,344,344,343,342,340,339,338,336,333,333,329,325,323,320,318,315,314,314,313,312,310,308,304,302,296,296,294,294,293,289,289,288,286,286,285,284,283,282,279,277,276,273,272,271,270,268,267,266,266,265,263,259,258,255,253,250,248,245,244,242,242,239,238,237,234,231,230,229,226,224,222,222,218,217,214,213,210,210,209,207,207,206,206,205,203],[756,724,721,720,719,719,718,714,711,710,710,703,703,702,701,697,695,695,693,692,690,690,689,684,681,679,676,671,670,669,667,667,664,664,664,663,662,661,660,658,654,650,649,648,645,644,644,643,641,640,637,635,635,635,633,632,628,627,626,621,616,613,612,607,605,604,599,598,597,596,596,592,589,589,588,585,583,580,576,574,572,568,567,566,564,563,561,560,559,558,554,550,548,546,544,542,540,539,537,534,533,528,528,525,521,519,518,515,512,510,507,504,491,489,488,485,484,483,481,478,476,465,455,455,454,453,447,446,442,441,439,438,438,434,433,432,427,424,422,422,421,418,416,415,411,410,407,404,402,399,394,392,389,387,387,385,381,380,378,371,370,365,363,361,359,358,354,354,353,350,349,347,346,345,342,342,339,331,328,327,327,325,323,320,317,315,315,313,308,308,307,307,305,303,300,299,296,295,294,292,291,290,289,287,284,281,279,279,277,275,274,274,273,273,272,268,268,265,264,262,258,257,257,256,253,251,250,250,248,248,246,245,244,244,240,240,239,238,238,238,237,236,234,233,231,229,228,228,225,224,224,224,221,218,216,215,215,213,213,212,212,210,206,206,205,203,203,202,202,202,202,200,199,198,197,195,194,194,194,192,189,187,186,186,183,183,181,181,180,179,179,175,175,173,171,170,168,167,167,166,164,163,163,162,159,159,156,154,153,149,146,145,144,144,143,142,139,139,139,138,136,135,135,134,132,130,130,130,130,130,129,129,128,128,125,124,124,122,122,121,121,121,121,121,120,119,119,119,118,115,114,114,113,113,113,111,111,111,110,109,109,109,109,109,108,107,107,105,104,104,102,100,98,98,97,97,97,97,97,97,95,94,93,93,93,93,92,92,92,92,92,90,90,90,90,89,89,89,88,88,86,86,86,86,86,85,83,83,83,83,83,82,82,82,81,81,80,78,78,77,77,76,76,76,75,75,75,74,74,74,73,73,72,71,70,70,69,69,69,68,66,66,65,65,64,62,62,62,62,62,62,62,62,62,60,59,59,59,59,59,59],[34463,31152,31007,30856,30754,30663,30542,30415,30311,30199,30077,29605,29508,29412,29309,29018,28874,28777,28686,28585,28496,28333,28234,28146,28026,27911,27799,27568,27488,27398,27320,27199,27054,26970,26889,26788,26695,26596,26518,26431,26352,26127,26010,25921,25821,25725,25629,25529,25441,25318,25132,24944,24834,24728,24611,24509,24336,24189,24059,23961,23856,23666,23561,23440,23324,23221,23036,22868,22771,22663,22560,22262,22168,22003,21899,21792,21697,21592,21406,21296,21207,21025,20940,20840,20663,20562,20465,20371,20224,20132,19933,19681,19576,19491,19401,19295,19189,19089,18995,18851,18784,18676,18573,18473,18360,18258,18059,17940,17861,17758,17672,17573,17212,17119,17036,16943,16794,16693,16604,16502,16397,16039,15684,15575,15508,15427,15280,15188,15088,14990,14907,14788,14704,14561,14495,14424,14163,14072,13986,13912,13856,13696,13618,13491,13348,13273,13191,13130,13056,13003,12937,12842,12776,12703,12634,12577,12503,12284,12233,12091,12015,11920,11850,11781,11717,11582,11515,11426,11359,11308,11240,11139,11050,10968,10869,10869,10783,10567,10469,10402,10329,10264,10137,9923,9826,9729,9728,9635,9538,9457,9360,9284,9214,9092,9009,8933,8862,8725,8639,8572,8499,8434,8366,8251,8161,8066,7988,7911,7804,7714,7625,7548,7473,7406,7336,7281,7215,7141,7069,7003,6935,6885,6831,6742,6670,6623,6568,6567,6526,6470,6421,6372,6327,6278,6205,6149,6101,6055,6041,6014,5957,5904,5859,5812,5771,5709,5674,5639,5601,5555,5539,5509,5459,5420,5386,5343,5288,5245,5206,5173,5126,5087,5059,5033,5006,4964,4914,4882,4849,4810,4773,4724,4693,4656,4654,4629,4593,4545,4517,4468,4446,4419,4384,4348,4318,4315,4271,4245,4206,4176,4154,4123,4095,4049,4012,3989,3968,3949,3947,3907,3887,3859,3830,3803,3773,3750,3729,3701,3678,3655,3635,3618,3604,3574,3546,3528,3511,3491,3473,3444,3420,3396,3373,3346,3321,3300,3280,3258,3239,3233,3195,3178,3160,3138,3114,3082,3060,3044,3024,3006,2981,2952,2935,2915,2896,2865,2846,2829,2809,2797,2762,2740,2714,2695,2678,2642,2625,2607,2592,2568,2546,2528,2515,2496,2476,2446,2434,2413,2397,2377,2350,2337,2333,2316,2307,2283,2267,2245,2234,2219,2199,2186,2176,2156,2134,2114,2091,2078,2059,2048,2027,2017,2003,1990,1974,1957,1948,1941,1935,1915,1890,1879,1868,1855,1844,1821,1807,1798,1790,1780,1767,1760,1743,1730,1717,1704,1690,1685,1677,1673,1641,1628,1620,1615,1606,1592,1582,1575,1563,1555,1548,1539,1529,1516,1508,1499,1488,1476,1466,1453,1442,1431,1418,1412,1401,1391,1382,1377,1362,1352,1342,1334,1330,1328,1319,1305,1302,1297,1293,1288,1274],[12959,11935,11884,11851,11815,11788,11740,11684,11650,11621,11592,11436,11405,11367,11336,11227,11177,11137,11097,11072,11044,10997,10975,10934,10897,10865,10834,10740,10714,10677,10647,10603,10563,10532,10503,10460,10427,10398,10355,10324,10295,10226,10200,10153,10115,10087,10061,10020,9986,9945,9890,9831,9787,9742,9705,9671,9603,9534,9491,9449,9397,9335,9290,9248,9212,9177,9118,9063,9016,8976,8936,8842,8799,8743,8708,8668,8636,8590,8524,8490,8442,8388,8357,8315,8254,8223,8190,8152,8097,8065,7999,7910,7888,7854,7828,7784,7745,7706,7668,7606,7585,7551,7512,7470,7422,7384,7317,7268,7239,7204,7172,7127,7020,6986,6944,6909,6852,6810,6767,6723,6678,6543,6390,6363,6332,6293,6239,6196,6152,6108,6075,6041,6003,5941,5907,5874,5806,5775,5747,5710,5683,5631,5598,5553,5501,5474,5442,5419,5389,5367,5335,5292,5275,5252,5224,5197,5165,5080,5057,4998,4960,4915,4890,4859,4828,4785,4758,4724,4690,4662,4640,4591,4560,4509,4461,4461,4428,4345,4310,4270,4232,4209,4167,4063,4023,3977,3977,3929,3899,3869,3837,3792,3754,3708,3669,3633,3599,3546,3505,3479,3445,3416,3391,3340,3294,3245,3201,3173,3141,3097,3063,3031,3009,2974,2947,2918,2897,2877,2840,2810,2780,2746,2727,2692,2664,2640,2619,2619,2596,2573,2555,2535,2513,2491,2461,2431,2412,2397,2388,2377,2360,2341,2323,2304,2280,2257,2246,2226,2212,2184,2179,2164,2139,2120,2110,2089,2066,2050,2032,2020,1998,1980,1964,1951,1931,1915,1891,1878,1860,1840,1824,1804,1794,1775,1774,1755,1737,1712,1701,1684,1673,1665,1653,1641,1626,1625,1610,1599,1587,1575,1567,1556,1537,1522,1511,1501,1489,1472,1472,1458,1453,1437,1430,1420,1398,1389,1382,1374,1362,1347,1337,1330,1323,1311,1301,1293,1280,1273,1267,1248,1244,1233,1223,1218,1211,1202,1191,1186,1178,1177,1159,1150,1141,1136,1131,1119,1113,1103,1100,1093,1089,1079,1073,1069,1065,1057,1050,1043,1034,1026,1017,1007,1003,995,989,983,980,970,963,956,942,933,928,922,915,905,898,889,887,881,872,866,861,858,854,850,844,838,830,823,811,805,797,793,788,778,764,760,759,754,749,742,736,726,715,709,702,696,691,685,677,676,674,672,661,651,646,641,637,634,627,625,623,617,613,603,596,590,586,581,578,573,570,568,564,555,551,550,549,547,546,538,530,527,522,522,518,516,509,507,501,499,495,493,490,487,481,479,476,474,469,467,466,463,460,456,452,444,442,440,436],[9335,8795,8748,8719,8698,8672,8641,8616,8594,8574,8558,8432,8412,8388,8372,8309,8278,8257,8234,8211,8197,8172,8152,8131,8107,8087,8067,7996,7975,7956,7936,7907,7876,7855,7834,7821,7798,7774,7749,7727,7705,7659,7636,7616,7597,7571,7546,7524,7503,7470,7422,7374,7350,7315,7294,7266,7215,7177,7152,7122,7090,7037,7007,6975,6947,6922,6870,6812,6786,6758,6737,6646,6615,6568,6538,6511,6484,6453,6401,6381,6353,6313,6282,6245,6191,6163,6131,6096,6067,6039,5979,5906,5873,5842,5816,5785,5761,5737,5709,5671,5641,5603,5573,5536,5506,5475,5419,5391,5359,5325,5296,5266,5153,5125,5093,5062,5009,4987,4963,4944,4917,4808,4683,4652,4629,4604,4562,4533,4497,4469,4443,4408,4384,4336,4311,4287,4212,4180,4154,4139,4113,4049,4024,3982,3931,3912,3888,3873,3849,3825,3796,3775,3753,3735,3715,3700,3674,3590,3574,3517,3504,3470,3453,3429,3402,3364,3351,3315,3292,3265,3241,3185,3148,3115,3088,3088,3047,2973,2935,2916,2894,2873,2829,2747,2707,2672,2672,2643,2609,2576,2546,2513,2484,2460,2430,2399,2369,2337,2304,2278,2250,2229,2204,2180,2151,2113,2090,2072,2044,2012,1986,1958,1941,1919,1896,1873,1856,1842,1815,1791,1771,1751,1734,1707,1696,1677,1662,1662,1635,1618,1598,1581,1556,1541,1516,1503,1481,1463,1458,1444,1425,1410,1404,1387,1371,1352,1340,1325,1309,1298,1292,1276,1261,1249,1233,1221,1206,1194,1186,1170,1164,1152,1138,1128,1114,1102,1090,1078,1072,1056,1055,1038,1027,1013,1013,1002,991,979,973,964,958,948,941,934,923,923,917,911,901,895,888,879,871,854,839,834,830,823,823,816,812,805,796,787,783,780,773,767,762,753,748,740,731,722,713,706,704,700,690,685,681,675,668,665,661,656,650,643,637,636,624,615,610,608,604,595,591,583,578,572,565,558,553,547,539,532,527,518,513,510,499,496,489,485,481,470,465,458,454,449,446,444,441,439,437,434,426,422,418,412,407,403,398,395,390,388,383,381,378,373,367,366,365,362,359,354,351,347,345,344,340,338,336,333,333,328,323,321,320,318,314,307,304,303,302,297,294,290,287,281,278,277,274,271,268,264,258,257,257,253,244,240,235,235,234,233,231,228,228,226,224,224,220,219,216,216,213,209,206,206,203,202,200,198,197,194,189,188,185,183,179,177,175,174,171,170,166,166,165,164,163],[4262,4012,3996,3983,3975,3963,3955,3944,3936,3928,3922,3881,3871,3864,3859,3820,3813,3806,3793,3787,3774,3766,3757,3749,3743,3733,3725,3697,3693,3685,3674,3662,3645,3631,3626,3612,3607,3595,3586,3573,3560,3544,3533,3525,3518,3508,3498,3489,3474,3458,3443,3424,3413,3395,3382,3372,3351,3331,3321,3312,3298,3267,3256,3239,3223,3216,3188,3161,3141,3128,3113,3072,3061,3034,3023,3011,2998,2975,2943,2932,2918,2891,2884,2873,2840,2827,2813,2798,2783,2773,2733,2698,2686,2677,2660,2652,2642,2631,2621,2598,2581,2567,2556,2539,2522,2516,2491,2483,2469,2449,2438,2419,2384,2370,2349,2338,2311,2296,2276,2263,2244,2197,2142,2125,2107,2096,2079,2068,2063,2047,2031,2011,2001,1978,1968,1956,1927,1912,1899,1884,1875,1855,1847,1826,1805,1794,1782,1768,1760,1748,1738,1727,1717,1700,1692,1687,1684,1639,1626,1602,1592,1574,1566,1558,1544,1526,1512,1502,1493,1485,1479,1453,1435,1417,1398,1398,1384,1365,1348,1332,1319,1312,1295,1257,1239,1222,1222,1204,1195,1176,1163,1145,1128,1112,1097,1089,1081,1059,1043,1032,1020,1010,999,976,952,942,935,920,904,896,880,871,854,839,827,811,803,787,778,775,768,754,748,734,725,713,706,706,696,684,674,665,657,643,633,625,620,616,613,613,609,604,600,591,587,581,575,569,565,560,555,551,543,540,538,531,529,525,520,516,508,504,498,495,489,482,479,473,472,464,460,456,453,450,450,448,444,439,435,427,422,418,417,416,410,410,406,397,392,386,385,382,378,373,370,367,362,358,358,355,354,351,348,345,339,335,332,330,326,322,321,321,320,320,317,315,312,306,306,302,298,297,297,291,290,289,285,283,281,280,279,278,277,276,274,268,268,266,262,257,256,254,253,250,247,244,241,240,238,236,234,232,227,227,227,225,224,223,222,222,220,219,217,213,212,210,207,202,200,200,198,195,192,190,188,184,183,182,179,179,178,178,176,173,170,169,164,164,162,160,158,156,153,151,151,150,150,149,148,148,143,142,141,141,141,139,139,139,139,138,136,135,133,132,129,128,125,124,124,123,122,122,121,121,121,120,119,115,114,113,113,111,106,102,101,100,100,99,99,98,95,95,95,95,95,94,94,93,92,91,91,91,91,91,91,91,90,88,87,86,85],[12702,11958,11913,11889,11861,11827,11797,11755,11724,11702,11679,11509,11479,11455,11439,11336,11293,11268,11235,11210,11173,11134,11116,11089,11064,11044,11009,10924,10898,10864,10845,10811,10762,10737,10710,10682,10656,10627,10602,10567,10539,10460,10434,10386,10347,10306,10273,10235,10198,10156,10083,9995,9948,9909,9866,9822,9759,9695,9647,9608,9564,9501,9458,9423,9375,9327,9234,9162,9117,9075,9036,8912,8875,8824,8777,8731,8684,8640,8552,8508,8457,8370,8326,8273,8195,8161,8117,8079,8029,7987,7899,7796,7762,7729,7682,7639,7606,7565,7529,7449,7417,7361,7318,7260,7207,7159,7092,7049,7005,6951,6923,6866,6696,6641,6605,6556,6504,6463,6416,6381,6336,6175,5995,5944,5904,5860,5790,5758,5718,5671,5650,5599,5566,5511,5479,5441,5351,5314,5275,5225,5207,5137,5097,5044,4987,4960,4918,4888,4853,4820,4806,4773,4747,4716,4690,4654,4614,4525,4507,4451,4423,4376,4338,4299,4261,4207,4173,4135,4106,4078,4052,3995,3945,3901,3858,3858,3822,3726,3692,3658,3614,3579,3510,3403,3356,3307,3307,3266,3215,3170,3128,3099,3050,3006,2963,2931,2905,2850,2811,2768,2732,2699,2664,2621,2586,2539,2499,2452,2416,2375,2336,2302,2259,2227,2192,2170,2147,2122,2089,2052,2025,1999,1979,1946,1915,1877,1858,1858,1841,1816,1795,1780,1761,1743,1709,1698,1675,1657,1654,1644,1619,1603,1589,1579,1560,1534,1521,1508,1485,1473,1464,1456,1429,1419,1410,1399,1385,1371,1360,1343,1332,1321,1308,1300,1288,1274,1258,1243,1230,1213,1204,1193,1181,1172,1171,1159,1141,1121,1111,1101,1088,1077,1068,1056,1047,1047,1032,1023,1006,994,988,979,969,952,940,934,926,918,918,904,899,891,887,880,874,867,862,850,845,833,825,815,804,798,782,774,764,758,754,740,734,729,725,720,713,707,703,694,691,689,679,671,660,656,650,640,636,627,624,617,613,603,600,596,592,584,582,578,576,571,568,566,559,556,552,549,541,536,531,523,517,512,506,501,495,489,485,479,472,466,461,458,451,448,444,437,432,426,422,420,413,407,404,399,395,391,388,385,381,379,376,371,369,364,360,357,352,350,349,347,342,338,332,329,323,318,317,308,306,303,299,297,293,290,288,288,284,279,278,277,274,270,268,265,263,262,257,255,253,250,247,246,244,242,240,238,237,234,233,230,230,226,224,221,217,211,211,209,206,203,203,199,199,198,197,196,196,191,190,187,184],[4788,4563,4541,4530,4519,4513,4504,4493,4487,4475,4463,4403,4395,4386,4377,4335,4324,4319,4310,4306,4301,4293,4282,4273,4258,4248,4241,4216,4210,4204,4194,4178,4166,4158,4153,4143,4134,4126,4119,4110,4097,4077,4069,4058,4050,4036,4023,4007,3996,3977,3960,3928,3913,3892,3882,3866,3843,3825,3805,3790,3779,3750,3734,3714,3693,3672,3642,3620,3603,3590,3575,3533,3519,3495,3476,3459,3438,3420,3387,3376,3366,3337,3323,3304,3250,3228,3214,3198,3163,3142,3112,3077,3064,3049,3036,3021,2998,2983,2969,2942,2928,2909,2894,2860,2844,2826,2787,2768,2755,2742,2719,2693,2631,2608,2590,2566,2540,2520,2496,2478,2464,2407,2337,2318,2307,2290,2256,2240,2221,2202,2188,2175,2159,2134,2119,2104,2062,2044,2026,2009,1999,1973,1959,1928,1900,1890,1877,1866,1852,1839,1826,1813,1807,1800,1787,1779,1766,1731,1725,1705,1696,1670,1661,1641,1635,1615,1602,1594,1583,1563,1553,1530,1510,1488,1472,1472,1453,1408,1394,1379,1352,1340,1318,1274,1252,1235,1235,1210,1193,1177,1162,1141,1133,1117,1100,1092,1082,1063,1050,1039,1031,1017,1007,988,971,953,936,923,904,889,882,867,855,842,835,823,811,802,791,779,768,755,744,727,717,708,700,700,691,687,676,671,660,652,641,627,617,612,609,604,596,589,582,573,566,555,548,546,541,532,531,524,519,517,510,506,498,496,494,493,488,485,479,475,469,461,459,454,448,443,443,433,426,423,423,414,410,398,391,386,382,377,372,365,361,361,355,353,350,343,341,338,335,329,320,318,318,315,315,310,310,308,307,303,301,298,297,295,292,289,285,283,282,277,274,271,269,267,267,266,262,258,256,254,250,249,244,242,242,242,238,238,237,237,232,229,226,225,223,222,220,217,214,211,208,203,201,201,198,195,192,189,186,184,182,179,177,176,173,172,171,170,165,162,160,153,151,150,150,148,147,147,146,145,142,141,141,138,136,136,136,136,136,135,132,129,126,125,123,121,119,117,117,114,113,113,110,105,103,101,97,97,97,96,95,94,93,92,91,91,90,90,89,89,89,88,88,87,86,85,84,83,83,83,81,80,80,79,78,78,78,76,75,74,74,74,74,74,73,72,71,70,70,68,67,67,66,65,64,64,64,61,60,59,59,58,57,57,56,53,52],[60763,56424,56161,55958,55791,55622,55390,55174,55004,54854,54670,53670,53527,53362,53196,52606,52374,52212,52037,51897,51739,51515,51344,51180,51006,50846,50655,50174,50031,49881,49753,49547,49271,49098,48922,48749,48587,48395,48259,48083,47930,47470,47300,47117,46936,46738,46513,46329,46106,45879,45447,44956,44739,44499,44252,44047,43680,43302,43028,42788,42549,42135,41884,41653,41411,41178,40658,40227,40008,39794,39590,38960,38750,38442,38222,38011,37778,37539,37143,36941,36736,36344,36168,35965,35540,35354,35146,34913,34692,34502,34068,33401,33215,32992,32782,32575,32366,32121,31900,31586,31361,31105,30886,30613,30379,30146,29758,29549,29320,29109,28907,28677,27929,27690,27499,27279,26962,26731,26504,26308,26114,25326,24507,24294,24098,23900,23554,23354,23140,22928,22736,22496,22335,22036,21875,21702,21207,21019,20845,20677,20516,20165,20002,19740,19465,19316,19157,19010,18871,18704,18550,18394,18243,18104,17980,17853,17729,17248,17136,16843,16719,16533,16391,16236,16092,15867,15735,15556,15432,15296,15158,14902,14711,14493,14317,14316,14150,13755,13590,13443,13265,13116,12885,12509,12302,12114,12110,11933,11740,11567,11387,11225,11083,10890,10737,10589,10453,10249,10093,9958,9842,9721,9583,9376,9219,9039,8881,8738,8573,8419,8293,8155,8038,7884,7758,7658,7545,7445,7329,7207,7088,6999,6898,6783,6703,6600,6510,6507,6426,6324,6224,6143,6063,5984,5888,5814,5719,5647,5624,5573,5471,5388,5308,5246,5176,5082,5009,4954,4883,4823,4795,4764,4691,4640,4583,4516,4449,4395,4339,4283,4235,4180,4138,4082,4033,3991,3935,3879,3836,3797,3759,3700,3653,3620,3619,3582,3542,3490,3458,3409,3376,3346,3300,3275,3240,3238,3208,3168,3120,3086,3052,3024,2998,2950,2927,2897,2867,2838,2837,2788,2754,2722,2693,2666,2634,2603,2572,2551,2525,2488,2463,2438,2419,2398,2377,2356,2325,2301,2287,2245,2222,2196,2170,2145,2119,2098,2084,2068,2057,2050,2024,2003,1984,1964,1944,1912,1894,1880,1858,1848,1820,1801,1774,1747,1725,1700,1685,1666,1653,1638,1609,1595,1582,1568,1558,1534,1516,1500,1489,1478,1455,1444,1421,1410,1393,1367,1349,1338,1321,1310,1298,1288,1270,1258,1243,1224,1205,1189,1182,1169,1157,1144,1132,1122,1113,1098,1083,1072,1058,1048,1036,1024,1015,1002,994,986,975,969,960,950,923,911,900,891,887,872,864,855,846,834,821,814,809,803,794,788,783,777,770,761,752,743,739,729,724,716,706,701,697,693,687,678,670,664,655,646,636,631,625,616,609,604,599,592,587,584,582,576,569,565,554,549,547,543,533,525,522,521,515,508,501],[25589,23932,23822,23745,23684,23624,23538,23469,23393,23362,23291,22906,22842,22782,22716,22475,22378,22308,22243,22191,22135,22048,21981,21911,21842,21792,21728,21503,21442,21373,21311,21247,21139,21080,21028,20965,20890,20832,20762,20693,20635,20465,20401,20325,20257,20174,20088,20010,19917,19832,19655,19468,19377,19284,19186,19093,18935,18795,18688,18575,18497,18320,18219,18116,18004,17925,17720,17557,17450,17370,17285,17019,16940,16795,16703,16611,16516,16412,16237,16149,16050,15883,15803,15702,15512,15416,15328,15228,15140,15065,14865,14632,14543,14455,14381,14275,14200,14103,14006,13849,13740,13634,13551,13442,13342,13237,13083,12985,12902,12816,12735,12617,12316,12214,12139,12064,11934,11832,11735,11651,11567,11274,10909,10819,10741,10643,10477,10394,10315,10222,10134,10034,9962,9820,9745,9669,9455,9375,9304,9239,9180,9025,8961,8848,8725,8673,8587,8523,8461,8410,8362,8295,8220,8155,8077,8018,7957,7774,7722,7595,7533,7438,7384,7306,7247,7157,7096,7019,6959,6904,6841,6722,6632,6528,6451,6451,6374,6203,6120,6054,5980,5894,5795,5612,5525,5446,5446,5356,5270,5194,5136,5078,4999,4912,4853,4797,4728,4627,4569,4495,4430,4367,4312,4228,4149,4083,4019,3962,3887,3822,3758,3706,3647,3592,3528,3480,3432,3378,3332,3272,3221,3183,3140,3086,3047,3002,2965,2965,2930,2887,2844,2813,2761,2735,2697,2666,2639,2601,2586,2570,2537,2502,2472,2453,2407,2363,2336,2310,2278,2244,2227,2208,2174,2149,2130,2109,2077,2038,2011,1984,1956,1936,1903,1883,1856,1836,1808,1782,1756,1732,1714,1698,1672,1652,1652,1634,1616,1588,1574,1554,1531,1518,1498,1484,1468,1468,1448,1437,1420,1406,1391,1371,1357,1348,1329,1312,1292,1282,1282,1263,1255,1244,1228,1221,1211,1200,1185,1175,1162,1140,1127,1110,1093,1080,1068,1058,1051,1043,1027,1017,1006,997,990,977,970,962,953,944,941,941,933,923,913,900,893,880,869,859,846,838,833,823,814,808,800,787,779,769,762,757,750,739,728,720,712,698,693,680,675,667,660,654,650,645,636,627,618,608,603,599,590,586,580,575,569,558,545,541,538,534,527,523,523,520,512,500,494,488,483,480,472,468,467,463,460,451,447,439,435,431,424,424,422,418,413,408,407,401,399,393,387,383,377,374,369,365,363,360,358,353,349,346,340,337,334,329,327,325,319,317,310,307,306,300,298,297,289,286,275,271,266,262,259,258,258,257,251,248,245,244,241,239,235,233,230,224,221,220,218,216,214],[2115,1909,1902,1897,1891,1887,1877,1871,1866,1858,1851,1811,1809,1803,1799,1774,1767,1758,1753,1747,1744,1728,1724,1719,1717,1713,1705,1690,1687,1676,1673,1670,1654,1651,1643,1633,1627,1624,1618,1615,1610,1589,1585,1575,1569,1567,1563,1561,1554,1549,1537,1525,1518,1505,1496,1489,1483,1474,1464,1461,1456,1441,1430,1420,1412,1409,1396,1386,1381,1373,1369,1358,1345,1339,1330,1324,1316,1310,1297,1293,1288,1280,1277,1268,1258,1248,1239,1234,1232,1225,1211,1195,1191,1185,1182,1177,1175,1167,1161,1146,1142,1134,1123,1120,1112,1102,1090,1084,1079,1069,1065,1061,1046,1039,1035,1026,1014,1010,1001,993,986,971,948,941,934,929,920,919,914,911,909,900,898,886,879,876,863,856,851,849,846,839,833,820,808,804,799,796,792,790,786,782,780,775,769,767,764,751,748,734,725,720,712,707,705,695,690,687,680,677,673,659,655,652,648,648,640,623,615,611,605,600,594,577,572,569,569,559,550,544,538,533,530,527,524,520,510,504,499,494,494,488,485,474,465,463,459,454,447,439,434,431,425,419,416,412,407,404,401,396,391,384,383,381,380,376,373,373,373,373,372,370,366,363,361,357,349,346,345,345,341,340,339,336,332,330,329,328,325,325,323,321,316,314,314,312,308,306,300,300,299,296,295,293,292,291,287,287,284,283,282,281,278,276,276,276,275,272,270,267,267,267,264,263,261,261,258,258,255,253,252,251,247,244,243,242,242,241,241,241,241,239,238,237,235,232,230,228,227,224,224,222,221,221,220,220,220,218,218,212,211,209,207,206,205,203,200,200,199,199,196,195,195,194,191,188,187,185,185,185,181,180,179,179,177,177,177,176,175,174,171,170,169,169,168,167,166,166,164,163,161,160,159,159,159,157,157,153,153,152,151,151,151,151,151,150,145,144,144,144,142,140,138,136,135,131,130,127,127,127,124,124,123,120,119,118,117,117,114,113,110,110,110,110,110,109,107,106,104,104,104,101,98,97,95,95,95,95,95,94,93,92,91,90,88,87,86,86,85,85,85,85,85,83,82,82,80,80,80,79,79,77,76,76,75,75,75,75,74,74,73,73,71,71,70,70,70,70,70,70,69],[36901,34552,34438,34351,34260,34158,34055,33958,33880,33795,33711,33321,33221,33120,33046,32762,32647,32574,32479,32405,32330,32197,32119,32044,31937,31844,31765,31513,31446,31346,31272,31158,31011,30931,30874,30787,30702,30621,30525,30434,30349,30159,30068,29981,29890,29778,29688,29587,29476,29385,29196,29010,28895,28792,28683,28576,28414,28215,28086,27965,27843,27648,27525,27393,27252,27137,26934,26774,26670,26551,26443,26160,26056,25893,25791,25673,25555,25435,25219,25126,25021,24814,24723,24588,24359,24252,24151,24046,23883,23786,23497,23265,23181,23078,22976,22849,22743,22621,22500,22309,22197,22091,21975,21833,21689,21581,21397,21246,21125,21003,20889,20759,20385,20259,20130,20010,19840,19720,19595,19487,19365,18970,18532,18420,18309,18206,17996,17873,17766,17631,17530,17387,17282,17067,16970,16853,16596,16473,16364,16259,16184,16016,15918,15745,15567,15483,15383,15301,15204,15123,15019,14922,14829,14751,14675,14601,14519,14263,14184,13991,13919,13790,13699,13602,13503,13341,13259,13163,13077,13013,12911,12763,12629,12493,12364,12362,12245,11976,11848,11757,11651,11550,11428,11127,11003,10869,10868,10742,10611,10485,10348,10231,10133,10003,9903,9785,9690,9554,9467,9353,9247,9158,9076,8920,8820,8693,8597,8508,8382,8262,8153,8059,7973,7864,7766,7671,7580,7500,7397,7315,7207,7131,7052,6955,6879,6789,6723,6723,6655,6598,6530,6476,6417,6363,6280,6226,6149,6085,6059,6027,5979,5919,5855,5796,5736,5673,5624,5570,5516,5463,5447,5404,5345,5302,5245,5196,5130,5087,5050,5016,4974,4920,4885,4852,4805,4758,4694,4653,4614,4572,4539,4492,4460,4429,4428,4393,4352,4304,4259,4192,4156,4116,4078,4052,4029,4027,3995,3964,3928,3896,3870,3835,3804,3763,3726,3696,3667,3648,3647,3610,3588,3565,3527,3493,3452,3415,3384,3361,3336,3307,3283,3255,3237,3206,3183,3159,3136,3120,3101,3065,3048,3018,2984,2952,2924,2899,2875,2838,2819,2814,2790,2774,2750,2729,2709,2676,2650,2626,2602,2578,2552,2527,2509,2495,2470,2448,2424,2410,2396,2374,2336,2318,2306,2284,2271,2244,2225,2201,2182,2167,2150,2135,2122,2109,2088,2057,2029,2011,1995,1974,1951,1934,1916,1893,1877,1863,1851,1833,1819,1796,1770,1751,1735,1724,1708,1691,1666,1656,1636,1621,1607,1590,1578,1562,1552,1535,1519,1507,1492,1475,1457,1452,1446,1437,1427,1413,1406,1396,1389,1387,1366,1359,1347,1337,1325,1318,1303,1296,1287,1281,1265,1252,1241,1235,1230,1218,1208,1199,1189,1176,1164,1151,1132,1124,1113,1105,1095,1085,1076,1067,1056,1049,1039,1032,1023,1015,1006,999,989,981,974,961,952,945,927,920,917,912,902,896,888],[48871,45620,45416,45261,45140,44997,44822,44682,44562,44448,44328,43574,43457,43326,43185,42711,42505,42373,42240,42104,41995,41828,41697,41577,41441,41320,41174,40796,40690,40555,40446,40298,40076,39972,39857,39716,39586,39463,39346,39227,39113,38761,38628,38491,38349,38188,38038,37903,37749,37560,37188,36834,36684,36494,36300,36145,35873,35565,35376,35189,35004,34723,34516,34325,34128,33933,33586,33273,33104,32939,32758,32192,32037,31775,31589,31438,31268,31088,30750,30564,30405,30090,29929,29730,29380,29195,29028,28861,28677,28527,28121,27694,27531,27369,27220,27051,26883,26681,26491,26211,26063,25871,25710,25492,25298,25116,24797,24622,24445,24263,24103,23883,23326,23168,23019,22851,22579,22388,22210,22035,21856,21245,20616,20455,20326,20173,19910,19748,19569,19412,19267,19065,18935,18656,18551,18399,18026,17847,17693,17576,17463,17165,17060,16833,16597,16478,16340,16236,16115,16009,15911,15781,15657,15539,15432,15345,15221,14881,14786,14552,14430,14274,14158,14035,13929,13727,13604,13456,13318,13213,13096,12883,12705,12540,12416,12414,12260,11952,11793,11661,11519,11385,11207,10840,10681,10500,10499,10340,10183,10030,9886,9772,9659,9502,9381,9246,9115,8937,8800,8676,8569,8455,8370,8221,8070,7919,7794,7673,7506,7376,7245,7144,7041,6923,6809,6702,6606,6530,6435,6334,6256,6172,6102,6002,5913,5823,5750,5750,5678,5566,5493,5420,5352,5283,5195,5132,5067,5000,4976,4932,4862,4810,4759,4712,4654,4594,4545,4482,4423,4366,4336,4303,4252,4204,4147,4096,4046,4002,3959,3912,3862,3819,3773,3737,3699,3657,3607,3569,3535,3500,3464,3419,3385,3356,3355,3326,3275,3236,3211,3160,3132,3091,3045,3016,2993,2991,2956,2931,2895,2869,2837,2795,2763,2720,2693,2657,2622,2589,2589,2559,2534,2501,2476,2452,2411,2382,2353,2332,2308,2277,2248,2226,2209,2176,2154,2129,2105,2078,2060,2033,2008,1982,1966,1952,1928,1906,1881,1860,1848,1838,1817,1796,1773,1755,1736,1709,1694,1679,1654,1637,1623,1605,1580,1561,1547,1525,1500,1488,1476,1457,1434,1416,1407,1394,1381,1353,1339,1315,1300,1291,1277,1269,1256,1248,1236,1218,1206,1197,1184,1173,1160,1149,1133,1123,1114,1102,1084,1068,1053,1046,1035,1026,1010,1000,994,982,962,945,936,925,915,907,899,890,886,878,866,856,850,843,832,821,812,804,795,776,764,756,749,742,728,720,714,703,698,690,687,679,676,670,662,657,653,643,638,632,628,625,622,617,607,602,595,589,583,574,570,563,559,558,550,545,538,535,531,528,518,514,511,504,494,491,488,481,473,467,462,458,454,451,448]],"guests":[198472,198472,198472,198472,198472,198472,198472,198472,198472,198472,198472,182280,181884,181490,181112,179440,178822,178447,177989,177621,177240,176658,176256,175868,175389,174983,174545,173145,172816,172390,172009,171489,170714,170348,169964,169511,169079,168647,168278,167857,167448,166217,165764,165299,164824,164289,163791,163298,162752,162152,160928,159704,159124,158501,157873,157319,156286,155244,154545,153928,153301,152160,151483,150824,150111,149504,148136,146998,146399,145800,145219,143299,142695,141734,141104,140515,139880,139202,137953,137359,136752,135578,135049,134379,133027,132419,131803,131130,130361,129802,128337,126679,126108,125511,124947,124294,123685,122995,122310,121241,120657,119950,119318,118516,117752,117079,115860,115133,114471,113813,113232,112465,110100,109404,108785,108126,107111,106419,105702,105061,104372,101806,99108,98443,97872,97250,96071,95437,94764,94051,93473,92671,92107,90997,90489,89892,88272,87595,87007,86472,86019,84851,84330,83368,82359,81897,81303,80842,80331,79853,79384,78827,78320,77832,77382,76971,76469,74878,74478,73429,72954,72240,71748,71192,70670,69790,69284,68684,68187,67753,67250,66361,65678,64939,64303,64299,63679,62194,61523,60996,60377,59846,59048,57447,56744,56015,56011,55326,54602,53980,53339,52755,52199,51464,50895,50332,49809,48977,48401,47866,47373,46893,46436,45693,45056,44369,43809,43288,42591,41965,41407,40891,40407,39864,39360,38906,38465,38060,37581,37107,36640,36249,35885,35375,34965,34533,34175,34172,33826,33415,33054,32736,32390,32063,31627,31315,30954,30633,30533,30345,30001,29684,29398,29134,28815,28445,28187,27926,27631,27348,27239,27047,26736,26504,26263,26002,25699,25451,25224,25003,24763,24532,24313,24128,23903,23670,23379,23159,22958,22735,22563,22310,22110,21917,21910,21728,21511,21238,21075,20814,20642,20466,20264,20102,19941,19931,19733,19577,19367,19199,19064,18884,18718,18483,18297,18151,17997,17854,17850,17648,17531,17375,17229,17083,16895,16746,16606,16481,16355,16187,16054,15925,15819,15664,15528,15418,15293,15178,15077,14894,14773,14643,14524,14394,14272,14153,14042,13927,13844,13811,13647,13537,13420,13317,13208,13047,12946,12840,12726,12632,12519,12390,12280,12184,12079,11941,11834,11745,11659,11567,11408,11315,11225,11136,11061,10909,10822,10712,10632,10548,10442,10368,10284,10212,10121,9982,9883,9789,9710,9633,9531,9469,9388,9312,9243,9149,9049,8961,8894,8828,8730,8660,8591,8524,8448,8354,8238,8164,8087,8025,7941,7871,7814,7738,7684,7609,7541,7485,7433,7362,7243,7197,7146,7101,7047,6946,6892,6830,6787,6738,6657,6617,6560,6506,6447,6396,6338,6291,6256,6214,6127,6070,6024,5985,5949,5894,5846,5808,5769,5728,5678,5623,5557,5505,5458,5419,5371,5323,5274,5230,5174,5133,5089,5057,5015,4974,4925,4894,4842,4806,4754,4713,4683,4658,4603,4555,4533,4501,4469,4436,4391],"day_cdf":[{"n":[37078,37078,37077,37077,37073,37070,37063,37060,37022,36940,36824,36662,36437,36156,35979,35799,35504,35150,34686,34178,33586,32942,31960,31190,30615,30053,29408,28885,28280,27745,27008,26369,25655,24983,24150,23556,22831,22233,21407,20873,20308,19653,19126,18296,17496,16680,16156,15480,14972,14424,14041,13677,13053,12613,12201,11574,11102,10460,9976,9478,9055,8557,8116,7747,7391,7105,6818,6552,6281,6063,5823,5609,5418,5209,5015,4830,4636,4469,4311,4162,4027,3903,3786,3654,3524,3398,3282,3150,3032,2904,2802,2695,2592,2518,2424,2328,2232,2150,2076,1999,1937],"fee":[7559367.67,7559367.67,7559361.36,7559361.36,7559188.45,7559121.22,7558045.16,7557448.16,7549586.16,7533370.21,7510347.14,7478059.14,7433355.5,7376976.87,7341871.62,7305978.14,7247124.03,7175698.98,7082161.99,6979976.27,6860125.85,6730507.12,6531838.81,6377317.18,6261255.67,6147911.22,6017131.27,5912418.73,5789972.99,5681533.05,5531349.15,5402473.84,5257091.88,5120307.52,4951255.0,4830649.0,4682480.1,4560845.84,4393639.06,4284603.49,4168583.17,4034838.17,3927665.17,3758546.17,3596276.06,3429489.55,3322903.27,3185029.26,3081255.8,2968533.46,2890019.85,2815839.72,2688589.19,2597829.19,2513082.32,2384659.72,2286640.13,2155443.96,2056004.79,1953512.22,1866652.77,1763632.07,1672623.07,1596906.92,1523162.92,1465251.61,1406188.61,1351304.61,1295525.52,1250951.11,1201915.71,1158079.71,1118571.71,1075400.46,1035780.15,997369.27,957463.27,923351.71,890568.42,859747.0,831182.0,805670.86,781089.36,753871.36,727701.36,701727.36,677293.36,650025.36,625443.36,599271.36,578223.36,556080.36,535133.36,519811.07,500455.07,480551.07,460647.07,443188.04,427969.4,412046.4,399128.29]},{"n":[14364,14363,14363,14363,14362,14360,14356,14352,14339,14324,14285,14240,14178,14095,14039,13991,13882,13801,13640,13466,13268,13066,12747,12469,12277,12105,11858,11672,11461,11283,11034,10789,10498,10262,9962,9746,9474,9244,8936,8761,8548,8289,8080,7778,7442,7104,6890,6634,6436,6210,6045,5903,5628,5450,5253,4971,4766,4461,4251,4023,3838,3615,3434,3284,3121,2986,2856,2741,2627,2516,2407,2310,2209,2112,2005,1941,1865,1794,1717,1646,1588,1535,1475,1427,1368,1325,1284,1243,1201,1165,1119,1074,1029,995,954,918,885,838,803,775,745],"fee":[2950683.46,2950484.46,2950484.46,2950484.46,2950463.35,2950408.99,2950057.96,2949539.22,2947062.57,2944128.47,2936317.47,2927362.47,2915000.75,2898232.33,2887237.17,2877646.96,2855793.76,2839474.76,2807317.63,2772287.12,2732788.36,2692371.5,2627987.28,2571665.01,2532757.01,2498387.52,2448437.06,2410573.06,2367884.06,2331617.78,2280653.68,2230890.45,2171281.45,2123422.3,2062465.4,2018902.76,1963454.14,1915384.14,1852392.14,1816996.07,1773109.07,1720050.72,1677328.76,1615190.28,1546076.28,1476264.28,1432753.17,1380459.17,1339056.5,1291798.23,1258084.63,1228976.63,1172451.63,1135812.56,1094262.79,1035294.79,992399.79,929188.99,885648.99,838526.99,800095.56,754018.56,717170.57,686022.92,652380.89,624165.89,596545.89,572610.89,549224.89,525835.89,503194.89,483091.89,462192.89,442139.89,419346.89,406360.89,390336.89,375707.89,358984.89,344055.89,332063.89,320866.89,308597.24,298470.17,286279.17,277572.17,268614.17,259805.17,251347.17,244083.17,234679.17,225174.17,215519.17,208125.81,199716.81,192302.81,185485.81,175632.81,168517.81,162845.81,156475.81]},{"n":[10113,10113,10111,10110,10108,10108,10107,10107,10099,10086,10066,10043,10019,9978,9953,9926,9876,9821,9732,9636,9523,9362,9140,8977,8864,8752,8587,8475,8327,8207,8022,7850,7657,7480,7242,7073,6885,6690,6449,6296,6126,5925,5762,5488,5271,4998,4826,4611,4430,4257,4132,4015,3790,3661,3481,3260,3106,2868,2699,2528,2397,2247,2115,2003,1883,1783,1669,1570,1489,1408,1327,1269,1203,1145,1082,1038,994,944,902,862,825,783,752,725,686,654,622,586,548,514,490,476,448,427,405,389,372,359,345,327,305],"fee":[2063563.26,2063563.26,2063546.85,2063523.83,2063433.17,2063433.17,2063398.35,2063398.35,2061923.64,2059543.3,2055950.72,2051331.07,2046524.77,2038315.77,2033090.77,2027859.58,2017862.26,2006747.85,1989103.26,1969949.07,1946862.07,1914447.54,1869898.69,1836861.69,1814028.42,1791181.29,1757996.29,1735408.29,1705604.74,1681414.12,1643699.12,1608642.78,1569121.49,1533279.92,1484816.79,1450285.79,1411573.79,1372175.48,1323016.48,1292043.05,1257532.6,1216012.75,1182775.75,1126967.64,1082821.7,1026642.27,991014.27,946906.63,909465.35,873638.35,848066.95,823869.82,777645.76,751433.9,714213.9,669584.9,638088.9,589226.9,554565.54,519805.35,493236.35,462186.35,435506.62,412657.32,388127.32,367413.7,343727.7,323738.95,307119.95,290650.95,273681.95,261689.95,248205.95,236263.95,223276.95,214070.95,205064.95,194864.95,186106.95,177346.95,169533.95,161075.95,154756.95,149183.95,141322.95,134804.95,128428.0,120814.0,112752.0,105686.0,100910.0,97924.0,92302.0,88023.0,83595.0,80011.0,76178.0,73541.0,70755.0,67123.0,62445.0]},{"n":[4614,4614,4614,4614,4614,4614,4614,4614,4611,4609,4601,4590,4574,4560,4549,4534,4516,4482,4439,4405,4348,4288,4210,4138,4091,4049,3983,3927,3860,3810,3731,3654,3561,3478,3356,3279,3166,3082,2963,2900,2817,2732,2654,2538,2410,2284,2212,2119,2044,1968,1905,1859,1741,1674,1611,1518,1442,1334,1246,1165,1089,1010,940,875,822,770,715,688,658,624,600,572,546,520,499,473,446,424,403,386,369,363,344,330,318,305,293,280,269,259,252,239,225,210,204,194,183,175,166,161,157],"fee":[941740.62,941740.62,941740.62,941740.62,941740.62,941740.62,941740.62,941740.62,941143.62,940745.62,939153.62,936964.62,933780.62,931119.64,928880.64,925845.64,922263.64,915341.33,906921.62,900105.62,888612.62,876422.62,860765.87,846431.44,837078.44,828823.55,815289.55,804185.71,790502.71,780352.71,764374.44,748923.75,729966.75,713226.5,688648.5,672975.5,650038.5,632957.46,608876.46,596006.43,579039.43,561474.43,545552.43,522083.49,495532.36,469958.36,455280.36,436273.36,421268.27,406050.69,392987.58,383483.58,359664.48,345981.48,333244.48,314437.48,298813.48,276771.48,258959.48,241990.48,226066.48,209545.48,195215.48,181830.48,170643.76,160145.76,148900.76,143197.02,136977.02,129911.02,125035.02,119313.02,114089.02,108765.02,104236.02,98862.02,93289.02,88511.02,84082.92,80599.92,77216.92,75772.92,71722.53,68910.24,66472.24,63785.24,61397.24,58760.24,56371.24,54331.24,52838.24,50101.24,47215.24,44180.24,42986.24,40846.24,38657.24,37065.24,35024.24,33829.24,32983.24]},{"n":[13721,13721,13721,13719,13718,13716,13716,13715,13709,13699,13674,13637,13594,13553,13510,13475,13418,13336,13223,13081,12926,12756,12453,12222,12051,11918,11711,11551,11338,11144,10854,10605,10326,10038,9694,9448,9120,8850,8513,8310,8046,7757,7508,7111,6761,6344,6135,5866,5632,5398,5236,5059,4803,4587,4393,4103,3870,3548,3325,3108,2901,2681,2476,2329,2175,2031,1914,1816,1722,1633,1551,1477,1402,1327,1247,1191,1124,1063,1009,973,928,871,822,794,754,714,685,652,631,610,574,542,512,485,457,433,415,396,378,354,333],"fee":[2802067.93,2802067.93,2802067.93,2802048.43,2802005.43,2801815.29,2801815.29,2801774.98,2800530.98,2798799.74,2793988.45,2786687.48,2778238.67,2770012.4,2761226.1,2754298.8,2742887.36,2726519.15,2703682.15,2675254.68,2644317.9,2609889.02,2549010.44,2502041.44,2467657.0,2440579.77,2398587.56,2366557.22,2323459.41,2284558.86,2226038.18,2175487.18,2118401.91,2059372.13,1989345.82,1939191.82,1873016.01,1817936.01,1749878.0,1708824.25,1654621.94,1595510.94,1544755.73,1463431.61,1392252.24,1307017.31,1264200.67,1209610.87,1161494.87,1113728.87,1080076.25,1043198.35,990884.58,947283.43,907177.43,847650.58,799895.7,733607.52,688230.52,643347.52,600654.52,555574.52,513279.52,483126.52,451430.52,421472.68,397039.68,376837.68,357631.68,339070.68,322026.54,306660.19,290905.12,275180.12,258660.12,247366.12,233799.89,221110.89,209864.89,202250.89,192961.36,181293.08,171042.08,165420.08,156860.08,148850.08,142829.08,135812.08,131383.08,127104.08,119740.08,112972.08,106902.08,101279.08,95157.08,90181.08,86299.08,82518.08,78686.08,73910.08,69631.08]},{"n":[6490,6490,6490,6490,6490,6490,6490,6490,6484,6483,6475,6465,6452,6442,6423,6415,6399,6372,6328,6281,6215,6143,6020,5913,5870,5799,5716,5656,5573,5504,5380,5271,5138,5008,4873,4743,4606,4446,4254,4152,4026,3858,3718,3525,3354,3166,3041,2890,2778,2640,2549,2473,2332,2237,2138,1976,1854,1677,1567,1472,1389,1280,1200,1128,1043,987,923,865,815,765,726,704,668,625,577,538,514,487,458,445,426,407,394,371,352,339,327,305,287,269,255,236,226,216,209,199,187,176,153,146,140],"fee":[1390411.88,1390411.88,1390411.88,1390411.88,1390411.88,1390411.88,1390411.88,1390411.88,1389117.88,1388868.88,1387276.88,1385236.88,1382499.88,1380595.06,1376723.28,1375031.41,1371797.41,1366297.1,1357319.21,1347845.34,1334123.48,1319145.48,1293657.36,1270714.36,1261651.38,1246682.67,1229115.67,1216275.67,1198727.7,1184146.7,1157970.7,1135079.7,1106489.87,1079369.87,1051104.87,1023677.77,994610.2,960870.2,919562.2,897837.9,870313.9,834181.9,803271.9,762364.9,726033.66,686221.66,658846.66,626447.66,602980.99,573318.99,553809.99,536616.92,505911.22,485506.22,464105.22,429167.22,402860.34,364757.24,340767.24,319812.24,301795.24,278604.24,261434.24,245806.24,227691.24,215547.24,201811.24,189619.24,179019.24,168069.24,159608.24,154730.24,147066.24,137509.24,127057.24,118446.24,113570.24,107747.24,101476.24,98439.24,94258.24,90277.24,87290.24,82363.24,77982.24,75261.0,72723.0,68095.0,63863.0,59831.0,56395.0,52564.0,50274.0,47884.0,46391.0,44201.0,41663.0,39074.0,33997.0,32404.0,31110.0]}]};
+const DB = {"meta":{"chan_ord":47032.333333333336,"chan_pay":124365989.5,"chan_fee":9592748.891666668,"chan_pnl":14750991.71666667,"sets_ratio":0.3187091987784397,"pack_per_199":0.022464776930264902,"addon_199_rev":126.54718169372188,"addon_199_contrib":89.62352850763727,"day_slice_idx":[2,3,4,5,6,7]},"slices":[{"c":"S01_MonThu_00_10","l":"Пн–Чт 00–10","d1":1,"d2":4,"h1":0,"h2":10,"wk":1,"mt":1,"o":385.0,"p":384.8333,"e":357.6667,"pr":255.33,"pay":1341886.33,"fee":78228.83,"fd":1207570.33,"fd199":1115793.33,"sets":42186.67,"svc":13445.21},{"c":"S02_Fri_00_10","l":"Пт 00–10","d1":5,"d2":5,"h1":0,"h2":10,"wk":1,"mt":0,"o":136.5,"p":136.5,"e":126.0,"pr":94.67,"pay":458293.33,"fee":27794.68,"fd":410821.83,"fd199":374106.83,"sets":14792.43,"svc":4761.06},{"c":"S03_MonThu_10_16","l":"Пн–Чт 10–16","d1":1,"d2":4,"h1":10,"h2":16,"wk":1,"mt":1,"o":6209.3333,"p":6179.6667,"e":5743.8333,"pr":1575.17,"pay":17069855.83,"fee":1259894.61,"fd":15033155.39,"fd199":13847284.83,"sets":552534.24,"svc":221969.5},{"c":"S04_Fri_10_16","l":"Пт 10–16","d1":5,"d2":5,"h1":10,"h2":16,"wk":1,"mt":0,"o":2409.6667,"p":2394.0,"e":2159.8333,"pr":752.0,"pay":6830788.67,"fee":491780.58,"fd":6024738.18,"fd199":5327894.17,"sets":227666.52,"svc":85719.38},{"c":"S05_MonThu_16_17","l":"Пн–Чт 16–17","d1":1,"d2":4,"h1":16,"h2":17,"wk":1,"mt":1,"o":1692.3333,"p":1685.5,"e":1555.8333,"pr":363.5,"pay":4637698.83,"fee":343927.21,"fd":4077640.5,"fd199":3738920.0,"sets":155116.41,"svc":60698.71},{"c":"S06_Fri_16_17","l":"Пт 16–17","d1":5,"d2":5,"h1":16,"h2":17,"wk":1,"mt":0,"o":772.3333,"p":769.0,"e":710.3333,"pr":175.33,"pay":2134402.17,"fee":156956.77,"fd":1873749.7,"fd199":1709742.33,"sets":75666.86,"svc":27833.5},{"c":"S07_MonThu_17_18","l":"Пн–Чт 17–18","d1":1,"d2":4,"h1":17,"h2":18,"wk":1,"mt":1,"o":2293.8333,"p":2286.8333,"e":2117.0,"pr":315.5,"pay":6133304.5,"fee":467011.32,"fd":5371855.62,"fd199":4938853.5,"sets":210715.69,"svc":83355.86},{"c":"S08_Fri_17_18","l":"Пт 17–18","d1":5,"d2":5,"h1":17,"h2":18,"wk":1,"mt":0,"o":1085.5,"p":1081.6667,"e":798.0,"pr":159.17,"pay":2965591.67,"fee":231735.31,"fd":2585046.66,"fd199":1876995.33,"sets":107543.05,"svc":41180.61},{"c":"S09_MonThu_18_24","l":"Пн–Чт 18–24","d1":1,"d2":4,"h1":18,"h2":24,"wk":1,"mt":1,"o":10770.0,"p":10735.6667,"e":10127.1667,"pr":516.5,"pay":26700956.83,"fee":2174425.96,"fd":23219763.67,"fd199":21798681.67,"sets":915296.06,"svc":390052.31},{"c":"S10_Fri_18_24","l":"Пт 18–24","d1":5,"d2":5,"h1":18,"h2":24,"wk":1,"mt":0,"o":4781.6667,"p":4764.6667,"e":4264.8333,"pr":233.5,"pay":12176270.17,"fee":976849.8,"fd":10586072.12,"fd199":9381024.67,"sets":436159.75,"svc":176783.16},{"c":"S11_SatSun_00_10","l":"Сб–Вс 00–10","d1":6,"d2":7,"h1":0,"h2":10,"wk":0,"mt":0,"o":380.5,"p":379.3333,"e":352.5,"pr":108.83,"pay":1038806.67,"fee":77326.72,"fd":912753.92,"fd199":833629.0,"sets":35006.02,"svc":13552.84},{"c":"S12_SatSun_10_17","l":"Сб–Вс 10–17","d1":6,"d2":7,"h1":10,"h2":17,"wk":0,"mt":0,"o":6817.5,"p":6792.6667,"e":6150.1667,"pr":1194.33,"pay":19159180.83,"fee":1395993.23,"fd":16844921.35,"fd199":14968001.83,"sets":668942.68,"svc":247922.74},{"c":"S13_SatSun_17_24","l":"Сб–Вс 17–24","d1":6,"d2":7,"h1":17,"h2":24,"wk":0,"mt":0,"o":9298.1667,"p":9265.8333,"e":8145.1667,"pr":455.17,"pay":23718953.67,"fee":1910823.87,"fd":20623963.94,"fd199":17892766.17,"sets":840228.07,"svc":342783.95}],"x":[0,1000,1010,1020,1030,1040,1050,1060,1070,1080,1090,1100,1110,1120,1130,1140,1150,1160,1170,1180,1190,1200,1210,1220,1230,1240,1250,1260,1270,1280,1290,1300,1310,1320,1330,1340,1350,1360,1370,1380,1390,1400,1410,1420,1430,1440,1450,1460,1470,1480,1490,1500,1510,1520,1530,1540,1550,1560,1570,1580,1590,1600,1610,1620,1630,1640,1650,1660,1670,1680,1690,1700,1710,1720,1730,1740,1750,1760,1770,1780,1790,1800,1810,1820,1830,1840,1850,1860,1870,1880,1890,1900,1910,1920,1930,1940,1950,1960,1970,1980,1990,2000,2010,2020,2030,2040,2050,2060,2070,2080,2090,2100,2110,2120,2130,2140,2150,2160,2170,2180,2190,2200,2210,2220,2230,2240,2250,2260,2270,2280,2290,2300,2310,2320,2330,2340,2350,2360,2370,2380,2390,2400,2410,2420,2430,2440,2450,2460,2470,2480,2490,2500,2510,2520,2530,2540,2550,2560,2570,2580,2590,2600,2610,2620,2630,2640,2650,2660,2670,2680,2690,2700,2710,2720,2730,2731,2740,2750,2760,2770,2780,2790,2800,2810,2820,2830,2831,2840,2850,2860,2870,2880,2890,2900,2910,2920,2930,2940,2950,2960,2970,2980,2990,3000,3010,3020,3030,3040,3050,3060,3070,3080,3090,3100,3110,3120,3130,3140,3150,3160,3170,3180,3190,3200,3210,3220,3230,3231,3240,3250,3260,3270,3280,3290,3300,3310,3320,3330,3334,3340,3350,3360,3370,3380,3390,3400,3410,3420,3430,3440,3445,3450,3460,3470,3480,3490,3500,3510,3520,3530,3540,3550,3560,3570,3580,3590,3600,3610,3620,3630,3640,3650,3660,3669,3670,3680,3690,3700,3710,3720,3730,3740,3750,3760,3769,3770,3780,3790,3800,3810,3820,3830,3840,3850,3860,3870,3880,3889,3890,3900,3910,3920,3930,3940,3950,3960,3970,3980,3990,4000,4010,4020,4030,4040,4050,4060,4070,4080,4090,4100,4110,4120,4130,4140,4150,4160,4170,4180,4188,4190,4200,4210,4220,4230,4240,4250,4260,4270,4280,4290,4300,4310,4320,4330,4340,4350,4360,4370,4380,4390,4400,4410,4420,4430,4440,4450,4460,4470,4480,4490,4500,4510,4520,4530,4540,4550,4560,4570,4580,4590,4600,4610,4620,4630,4640,4650,4660,4670,4680,4690,4700,4710,4720,4730,4740,4750,4760,4770,4780,4790,4800,4810,4820,4830,4840,4850,4860,4870,4880,4890,4900,4910,4920,4930,4940,4950,4960,4970,4980,4990,5000,5010,5020,5030,5040,5050,5060,5070,5080,5090,5100,5110,5120,5130,5140,5150,5160,5170,5180,5190,5200,5210,5220,5230,5240,5250,5260,5270,5280,5290,5300,5310,5320,5330,5340,5350,5360,5370,5380,5390,5400,5410,5420,5430,5440,5450,5460,5470,5480,5490,5500],"cdf":[[2146,2039,2032,2029,2026,2024,2019,2018,2014,2010,2006,1975,1974,1972,1971,1959,1956,1950,1946,1939,1939,1929,1926,1923,1922,1919,1918,1909,1907,1901,1900,1894,1890,1886,1884,1880,1876,1873,1870,1867,1864,1855,1851,1847,1844,1844,1843,1834,1829,1829,1817,1812,1810,1806,1801,1796,1788,1781,1773,1769,1766,1759,1756,1752,1748,1746,1743,1735,1730,1726,1724,1710,1706,1699,1691,1689,1685,1679,1673,1668,1664,1652,1648,1646,1633,1625,1622,1619,1614,1613,1602,1590,1589,1587,1585,1579,1578,1575,1572,1564,1562,1556,1553,1548,1541,1535,1527,1523,1518,1513,1509,1506,1481,1474,1472,1472,1464,1461,1455,1453,1445,1407,1383,1377,1373,1366,1356,1354,1349,1344,1339,1332,1329,1322,1321,1316,1298,1290,1285,1279,1272,1267,1260,1253,1241,1236,1226,1224,1220,1218,1215,1211,1209,1199,1196,1190,1188,1180,1179,1171,1170,1166,1161,1158,1155,1143,1139,1133,1128,1122,1117,1107,1105,1102,1091,1091,1087,1072,1070,1065,1061,1054,1048,1029,1023,1012,1012,1007,997,995,985,980,973,957,951,947,942,932,924,918,913,905,902,895,885,882,879,874,860,852,844,843,837,834,830,820,815,812,806,802,791,788,782,777,765,760,758,758,756,751,750,747,743,740,726,724,721,713,713,710,705,697,695,693,687,683,680,680,675,673,673,665,662,661,657,655,651,647,646,643,641,638,636,630,630,622,619,618,616,614,610,606,602,599,599,596,595,591,589,587,584,584,582,575,571,571,564,562,559,554,554,553,550,545,540,539,537,533,533,527,524,521,517,515,512,512,511,508,506,505,503,499,498,495,495,494,492,490,488,482,477,472,472,467,465,461,460,456,453,452,443,441,440,439,436,436,432,429,429,428,426,423,420,419,415,411,409,405,401,400,395,395,393,391,388,385,385,383,382,382,375,375,373,373,370,365,362,362,358,358,357,356,353,350,349,348,344,344,343,342,340,339,338,336,333,333,329,325,323,320,318,315,314,314,313,312,310,308,304,302,296,296,294,294,293,289,289,288,286,286,285,284,283,282,279,277,276,273,272,271,270,268,267,266,266,265,263,259,258,255,253,250,248,245,244,242,242,239,238,237,234,231,230,229,226,224,222,222,218,217,214,213,210,210,209,207,207,206,206,205,203],[756,724,721,720,719,719,718,714,711,710,710,703,703,702,701,697,695,695,693,692,690,690,689,684,681,679,676,671,670,669,667,667,664,664,664,663,662,661,660,658,654,650,649,648,645,644,644,643,641,640,637,635,635,635,633,632,628,627,626,621,616,613,612,607,605,604,599,598,597,596,596,592,589,589,588,585,583,580,576,574,572,568,567,566,564,563,561,560,559,558,554,550,548,546,544,542,540,539,537,534,533,528,528,525,521,519,518,515,512,510,507,504,491,489,488,485,484,483,481,478,476,465,455,455,454,453,447,446,442,441,439,438,438,434,433,432,427,424,422,422,421,418,416,415,411,410,407,404,402,399,394,392,389,387,387,385,381,380,378,371,370,365,363,361,359,358,354,354,353,350,349,347,346,345,342,342,339,331,328,327,327,325,323,320,317,315,315,313,308,308,307,307,305,303,300,299,296,295,294,292,291,290,289,287,284,281,279,279,277,275,274,274,273,273,272,268,268,265,264,262,258,257,257,256,253,251,250,250,248,248,246,245,244,244,240,240,239,238,238,238,237,236,234,233,231,229,228,228,225,224,224,224,221,218,216,215,215,213,213,212,212,210,206,206,205,203,203,202,202,202,202,200,199,198,197,195,194,194,194,192,189,187,186,186,183,183,181,181,180,179,179,175,175,173,171,170,168,167,167,166,164,163,163,162,159,159,156,154,153,149,146,145,144,144,143,142,139,139,139,138,136,135,135,134,132,130,130,130,130,130,129,129,128,128,125,124,124,122,122,121,121,121,121,121,120,119,119,119,118,115,114,114,113,113,113,111,111,111,110,109,109,109,109,109,108,107,107,105,104,104,102,100,98,98,97,97,97,97,97,97,95,94,93,93,93,93,92,92,92,92,92,90,90,90,90,89,89,89,88,88,86,86,86,86,86,85,83,83,83,83,83,82,82,82,81,81,80,78,78,77,77,76,76,76,75,75,75,74,74,74,73,73,72,71,70,70,69,69,69,68,66,66,65,65,64,62,62,62,62,62,62,62,62,62,60,59,59,59,59,59,59],[34463,31152,31007,30856,30754,30663,30542,30415,30311,30199,30077,29605,29508,29412,29309,29018,28874,28777,28686,28585,28496,28333,28234,28146,28026,27911,27799,27568,27488,27398,27320,27199,27054,26970,26889,26788,26695,26596,26518,26431,26352,26127,26010,25921,25821,25725,25629,25529,25441,25318,25132,24944,24834,24728,24611,24509,24336,24189,24059,23961,23856,23666,23561,23440,23324,23221,23036,22868,22771,22663,22560,22262,22168,22003,21899,21792,21697,21592,21406,21296,21207,21025,20940,20840,20663,20562,20465,20371,20224,20132,19933,19681,19576,19491,19401,19295,19189,19089,18995,18851,18784,18676,18573,18473,18360,18258,18059,17940,17861,17758,17672,17573,17212,17119,17036,16943,16794,16693,16604,16502,16397,16039,15684,15575,15508,15427,15280,15188,15088,14990,14907,14788,14704,14561,14495,14424,14163,14072,13986,13912,13856,13696,13618,13491,13348,13273,13191,13130,13056,13003,12937,12842,12776,12703,12634,12577,12503,12284,12233,12091,12015,11920,11850,11781,11717,11582,11515,11426,11359,11308,11240,11139,11050,10968,10869,10869,10783,10567,10469,10402,10329,10264,10137,9923,9826,9729,9728,9635,9538,9457,9360,9284,9214,9092,9009,8933,8862,8725,8639,8572,8499,8434,8366,8251,8161,8066,7988,7911,7804,7714,7625,7548,7473,7406,7336,7281,7215,7141,7069,7003,6935,6885,6831,6742,6670,6623,6568,6567,6526,6470,6421,6372,6327,6278,6205,6149,6101,6055,6041,6014,5957,5904,5859,5812,5771,5709,5674,5639,5601,5555,5539,5509,5459,5420,5386,5343,5288,5245,5206,5173,5126,5087,5059,5033,5006,4964,4914,4882,4849,4810,4773,4724,4693,4656,4654,4629,4593,4545,4517,4468,4446,4419,4384,4348,4318,4315,4271,4245,4206,4176,4154,4123,4095,4049,4012,3989,3968,3949,3947,3907,3887,3859,3830,3803,3773,3750,3729,3701,3678,3655,3635,3618,3604,3574,3546,3528,3511,3491,3473,3444,3420,3396,3373,3346,3321,3300,3280,3258,3239,3233,3195,3178,3160,3138,3114,3082,3060,3044,3024,3006,2981,2952,2935,2915,2896,2865,2846,2829,2809,2797,2762,2740,2714,2695,2678,2642,2625,2607,2592,2568,2546,2528,2515,2496,2476,2446,2434,2413,2397,2377,2350,2337,2333,2316,2307,2283,2267,2245,2234,2219,2199,2186,2176,2156,2134,2114,2091,2078,2059,2048,2027,2017,2003,1990,1974,1957,1948,1941,1935,1915,1890,1879,1868,1855,1844,1821,1807,1798,1790,1780,1767,1760,1743,1730,1717,1704,1690,1685,1677,1673,1641,1628,1620,1615,1606,1592,1582,1575,1563,1555,1548,1539,1529,1516,1508,1499,1488,1476,1466,1453,1442,1431,1418,1412,1401,1391,1382,1377,1362,1352,1342,1334,1330,1328,1319,1305,1302,1297,1293,1288,1274],[12959,11935,11884,11851,11815,11788,11740,11684,11650,11621,11592,11436,11405,11367,11336,11227,11177,11137,11097,11072,11044,10997,10975,10934,10897,10865,10834,10740,10714,10677,10647,10603,10563,10532,10503,10460,10427,10398,10355,10324,10295,10226,10200,10153,10115,10087,10061,10020,9986,9945,9890,9831,9787,9742,9705,9671,9603,9534,9491,9449,9397,9335,9290,9248,9212,9177,9118,9063,9016,8976,8936,8842,8799,8743,8708,8668,8636,8590,8524,8490,8442,8388,8357,8315,8254,8223,8190,8152,8097,8065,7999,7910,7888,7854,7828,7784,7745,7706,7668,7606,7585,7551,7512,7470,7422,7384,7317,7268,7239,7204,7172,7127,7020,6986,6944,6909,6852,6810,6767,6723,6678,6543,6390,6363,6332,6293,6239,6196,6152,6108,6075,6041,6003,5941,5907,5874,5806,5775,5747,5710,5683,5631,5598,5553,5501,5474,5442,5419,5389,5367,5335,5292,5275,5252,5224,5197,5165,5080,5057,4998,4960,4915,4890,4859,4828,4785,4758,4724,4690,4662,4640,4591,4560,4509,4461,4461,4428,4345,4310,4270,4232,4209,4167,4063,4023,3977,3977,3929,3899,3869,3837,3792,3754,3708,3669,3633,3599,3546,3505,3479,3445,3416,3391,3340,3294,3245,3201,3173,3141,3097,3063,3031,3009,2974,2947,2918,2897,2877,2840,2810,2780,2746,2727,2692,2664,2640,2619,2619,2596,2573,2555,2535,2513,2491,2461,2431,2412,2397,2388,2377,2360,2341,2323,2304,2280,2257,2246,2226,2212,2184,2179,2164,2139,2120,2110,2089,2066,2050,2032,2020,1998,1980,1964,1951,1931,1915,1891,1878,1860,1840,1824,1804,1794,1775,1774,1755,1737,1712,1701,1684,1673,1665,1653,1641,1626,1625,1610,1599,1587,1575,1567,1556,1537,1522,1511,1501,1489,1472,1472,1458,1453,1437,1430,1420,1398,1389,1382,1374,1362,1347,1337,1330,1323,1311,1301,1293,1280,1273,1267,1248,1244,1233,1223,1218,1211,1202,1191,1186,1178,1177,1159,1150,1141,1136,1131,1119,1113,1103,1100,1093,1089,1079,1073,1069,1065,1057,1050,1043,1034,1026,1017,1007,1003,995,989,983,980,970,963,956,942,933,928,922,915,905,898,889,887,881,872,866,861,858,854,850,844,838,830,823,811,805,797,793,788,778,764,760,759,754,749,742,736,726,715,709,702,696,691,685,677,676,674,672,661,651,646,641,637,634,627,625,623,617,613,603,596,590,586,581,578,573,570,568,564,555,551,550,549,547,546,538,530,527,522,522,518,516,509,507,501,499,495,493,490,487,481,479,476,474,469,467,466,463,460,456,452,444,442,440,436],[9335,8795,8748,8719,8698,8672,8641,8616,8594,8574,8558,8432,8412,8388,8372,8309,8278,8257,8234,8211,8197,8172,8152,8131,8107,8087,8067,7996,7975,7956,7936,7907,7876,7855,7834,7821,7798,7774,7749,7727,7705,7659,7636,7616,7597,7571,7546,7524,7503,7470,7422,7374,7350,7315,7294,7266,7215,7177,7152,7122,7090,7037,7007,6975,6947,6922,6870,6812,6786,6758,6737,6646,6615,6568,6538,6511,6484,6453,6401,6381,6353,6313,6282,6245,6191,6163,6131,6096,6067,6039,5979,5906,5873,5842,5816,5785,5761,5737,5709,5671,5641,5603,5573,5536,5506,5475,5419,5391,5359,5325,5296,5266,5153,5125,5093,5062,5009,4987,4963,4944,4917,4808,4683,4652,4629,4604,4562,4533,4497,4469,4443,4408,4384,4336,4311,4287,4212,4180,4154,4139,4113,4049,4024,3982,3931,3912,3888,3873,3849,3825,3796,3775,3753,3735,3715,3700,3674,3590,3574,3517,3504,3470,3453,3429,3402,3364,3351,3315,3292,3265,3241,3185,3148,3115,3088,3088,3047,2973,2935,2916,2894,2873,2829,2747,2707,2672,2672,2643,2609,2576,2546,2513,2484,2460,2430,2399,2369,2337,2304,2278,2250,2229,2204,2180,2151,2113,2090,2072,2044,2012,1986,1958,1941,1919,1896,1873,1856,1842,1815,1791,1771,1751,1734,1707,1696,1677,1662,1662,1635,1618,1598,1581,1556,1541,1516,1503,1481,1463,1458,1444,1425,1410,1404,1387,1371,1352,1340,1325,1309,1298,1292,1276,1261,1249,1233,1221,1206,1194,1186,1170,1164,1152,1138,1128,1114,1102,1090,1078,1072,1056,1055,1038,1027,1013,1013,1002,991,979,973,964,958,948,941,934,923,923,917,911,901,895,888,879,871,854,839,834,830,823,823,816,812,805,796,787,783,780,773,767,762,753,748,740,731,722,713,706,704,700,690,685,681,675,668,665,661,656,650,643,637,636,624,615,610,608,604,595,591,583,578,572,565,558,553,547,539,532,527,518,513,510,499,496,489,485,481,470,465,458,454,449,446,444,441,439,437,434,426,422,418,412,407,403,398,395,390,388,383,381,378,373,367,366,365,362,359,354,351,347,345,344,340,338,336,333,333,328,323,321,320,318,314,307,304,303,302,297,294,290,287,281,278,277,274,271,268,264,258,257,257,253,244,240,235,235,234,233,231,228,228,226,224,224,220,219,216,216,213,209,206,206,203,202,200,198,197,194,189,188,185,183,179,177,175,174,171,170,166,166,165,164,163],[4262,4012,3996,3983,3975,3963,3955,3944,3936,3928,3922,3881,3871,3864,3859,3820,3813,3806,3793,3787,3774,3766,3757,3749,3743,3733,3725,3697,3693,3685,3674,3662,3645,3631,3626,3612,3607,3595,3586,3573,3560,3544,3533,3525,3518,3508,3498,3489,3474,3458,3443,3424,3413,3395,3382,3372,3351,3331,3321,3312,3298,3267,3256,3239,3223,3216,3188,3161,3141,3128,3113,3072,3061,3034,3023,3011,2998,2975,2943,2932,2918,2891,2884,2873,2840,2827,2813,2798,2783,2773,2733,2698,2686,2677,2660,2652,2642,2631,2621,2598,2581,2567,2556,2539,2522,2516,2491,2483,2469,2449,2438,2419,2384,2370,2349,2338,2311,2296,2276,2263,2244,2197,2142,2125,2107,2096,2079,2068,2063,2047,2031,2011,2001,1978,1968,1956,1927,1912,1899,1884,1875,1855,1847,1826,1805,1794,1782,1768,1760,1748,1738,1727,1717,1700,1692,1687,1684,1639,1626,1602,1592,1574,1566,1558,1544,1526,1512,1502,1493,1485,1479,1453,1435,1417,1398,1398,1384,1365,1348,1332,1319,1312,1295,1257,1239,1222,1222,1204,1195,1176,1163,1145,1128,1112,1097,1089,1081,1059,1043,1032,1020,1010,999,976,952,942,935,920,904,896,880,871,854,839,827,811,803,787,778,775,768,754,748,734,725,713,706,706,696,684,674,665,657,643,633,625,620,616,613,613,609,604,600,591,587,581,575,569,565,560,555,551,543,540,538,531,529,525,520,516,508,504,498,495,489,482,479,473,472,464,460,456,453,450,450,448,444,439,435,427,422,418,417,416,410,410,406,397,392,386,385,382,378,373,370,367,362,358,358,355,354,351,348,345,339,335,332,330,326,322,321,321,320,320,317,315,312,306,306,302,298,297,297,291,290,289,285,283,281,280,279,278,277,276,274,268,268,266,262,257,256,254,253,250,247,244,241,240,238,236,234,232,227,227,227,225,224,223,222,222,220,219,217,213,212,210,207,202,200,200,198,195,192,190,188,184,183,182,179,179,178,178,176,173,170,169,164,164,162,160,158,156,153,151,151,150,150,149,148,148,143,142,141,141,141,139,139,139,139,138,136,135,133,132,129,128,125,124,124,123,122,122,121,121,121,120,119,115,114,113,113,111,106,102,101,100,100,99,99,98,95,95,95,95,95,94,94,93,92,91,91,91,91,91,91,91,90,88,87,86,85],[12702,11958,11913,11889,11861,11827,11797,11755,11724,11702,11679,11509,11479,11455,11439,11336,11293,11268,11235,11210,11173,11134,11116,11089,11064,11044,11009,10924,10898,10864,10845,10811,10762,10737,10710,10682,10656,10627,10602,10567,10539,10460,10434,10386,10347,10306,10273,10235,10198,10156,10083,9995,9948,9909,9866,9822,9759,9695,9647,9608,9564,9501,9458,9423,9375,9327,9234,9162,9117,9075,9036,8912,8875,8824,8777,8731,8684,8640,8552,8508,8457,8370,8326,8273,8195,8161,8117,8079,8029,7987,7899,7796,7762,7729,7682,7639,7606,7565,7529,7449,7417,7361,7318,7260,7207,7159,7092,7049,7005,6951,6923,6866,6696,6641,6605,6556,6504,6463,6416,6381,6336,6175,5995,5944,5904,5860,5790,5758,5718,5671,5650,5599,5566,5511,5479,5441,5351,5314,5275,5225,5207,5137,5097,5044,4987,4960,4918,4888,4853,4820,4806,4773,4747,4716,4690,4654,4614,4525,4507,4451,4423,4376,4338,4299,4261,4207,4173,4135,4106,4078,4052,3995,3945,3901,3858,3858,3822,3726,3692,3658,3614,3579,3510,3403,3356,3307,3307,3266,3215,3170,3128,3099,3050,3006,2963,2931,2905,2850,2811,2768,2732,2699,2664,2621,2586,2539,2499,2452,2416,2375,2336,2302,2259,2227,2192,2170,2147,2122,2089,2052,2025,1999,1979,1946,1915,1877,1858,1858,1841,1816,1795,1780,1761,1743,1709,1698,1675,1657,1654,1644,1619,1603,1589,1579,1560,1534,1521,1508,1485,1473,1464,1456,1429,1419,1410,1399,1385,1371,1360,1343,1332,1321,1308,1300,1288,1274,1258,1243,1230,1213,1204,1193,1181,1172,1171,1159,1141,1121,1111,1101,1088,1077,1068,1056,1047,1047,1032,1023,1006,994,988,979,969,952,940,934,926,918,918,904,899,891,887,880,874,867,862,850,845,833,825,815,804,798,782,774,764,758,754,740,734,729,725,720,713,707,703,694,691,689,679,671,660,656,650,640,636,627,624,617,613,603,600,596,592,584,582,578,576,571,568,566,559,556,552,549,541,536,531,523,517,512,506,501,495,489,485,479,472,466,461,458,451,448,444,437,432,426,422,420,413,407,404,399,395,391,388,385,381,379,376,371,369,364,360,357,352,350,349,347,342,338,332,329,323,318,317,308,306,303,299,297,293,290,288,288,284,279,278,277,274,270,268,265,263,262,257,255,253,250,247,246,244,242,240,238,237,234,233,230,230,226,224,221,217,211,211,209,206,203,203,199,199,198,197,196,196,191,190,187,184],[4788,4563,4541,4530,4519,4513,4504,4493,4487,4475,4463,4403,4395,4386,4377,4335,4324,4319,4310,4306,4301,4293,4282,4273,4258,4248,4241,4216,4210,4204,4194,4178,4166,4158,4153,4143,4134,4126,4119,4110,4097,4077,4069,4058,4050,4036,4023,4007,3996,3977,3960,3928,3913,3892,3882,3866,3843,3825,3805,3790,3779,3750,3734,3714,3693,3672,3642,3620,3603,3590,3575,3533,3519,3495,3476,3459,3438,3420,3387,3376,3366,3337,3323,3304,3250,3228,3214,3198,3163,3142,3112,3077,3064,3049,3036,3021,2998,2983,2969,2942,2928,2909,2894,2860,2844,2826,2787,2768,2755,2742,2719,2693,2631,2608,2590,2566,2540,2520,2496,2478,2464,2407,2337,2318,2307,2290,2256,2240,2221,2202,2188,2175,2159,2134,2119,2104,2062,2044,2026,2009,1999,1973,1959,1928,1900,1890,1877,1866,1852,1839,1826,1813,1807,1800,1787,1779,1766,1731,1725,1705,1696,1670,1661,1641,1635,1615,1602,1594,1583,1563,1553,1530,1510,1488,1472,1472,1453,1408,1394,1379,1352,1340,1318,1274,1252,1235,1235,1210,1193,1177,1162,1141,1133,1117,1100,1092,1082,1063,1050,1039,1031,1017,1007,988,971,953,936,923,904,889,882,867,855,842,835,823,811,802,791,779,768,755,744,727,717,708,700,700,691,687,676,671,660,652,641,627,617,612,609,604,596,589,582,573,566,555,548,546,541,532,531,524,519,517,510,506,498,496,494,493,488,485,479,475,469,461,459,454,448,443,443,433,426,423,423,414,410,398,391,386,382,377,372,365,361,361,355,353,350,343,341,338,335,329,320,318,318,315,315,310,310,308,307,303,301,298,297,295,292,289,285,283,282,277,274,271,269,267,267,266,262,258,256,254,250,249,244,242,242,242,238,238,237,237,232,229,226,225,223,222,220,217,214,211,208,203,201,201,198,195,192,189,186,184,182,179,177,176,173,172,171,170,165,162,160,153,151,150,150,148,147,147,146,145,142,141,141,138,136,136,136,136,136,135,132,129,126,125,123,121,119,117,117,114,113,113,110,105,103,101,97,97,97,96,95,94,93,92,91,91,90,90,89,89,89,88,88,87,86,85,84,83,83,83,81,80,80,79,78,78,78,76,75,74,74,74,74,74,73,72,71,70,70,68,67,67,66,65,64,64,64,61,60,59,59,58,57,57,56,53,52],[60763,56424,56161,55958,55791,55622,55390,55174,55004,54854,54670,53670,53527,53362,53196,52606,52374,52212,52037,51897,51739,51515,51344,51180,51006,50846,50655,50174,50031,49881,49753,49547,49271,49098,48922,48749,48587,48395,48259,48083,47930,47470,47300,47117,46936,46738,46513,46329,46106,45879,45447,44956,44739,44499,44252,44047,43680,43302,43028,42788,42549,42135,41884,41653,41411,41178,40658,40227,40008,39794,39590,38960,38750,38442,38222,38011,37778,37539,37143,36941,36736,36344,36168,35965,35540,35354,35146,34913,34692,34502,34068,33401,33215,32992,32782,32575,32366,32121,31900,31586,31361,31105,30886,30613,30379,30146,29758,29549,29320,29109,28907,28677,27929,27690,27499,27279,26962,26731,26504,26308,26114,25326,24507,24294,24098,23900,23554,23354,23140,22928,22736,22496,22335,22036,21875,21702,21207,21019,20845,20677,20516,20165,20002,19740,19465,19316,19157,19010,18871,18704,18550,18394,18243,18104,17980,17853,17729,17248,17136,16843,16719,16533,16391,16236,16092,15867,15735,15556,15432,15296,15158,14902,14711,14493,14317,14316,14150,13755,13590,13443,13265,13116,12885,12509,12302,12114,12110,11933,11740,11567,11387,11225,11083,10890,10737,10589,10453,10249,10093,9958,9842,9721,9583,9376,9219,9039,8881,8738,8573,8419,8293,8155,8038,7884,7758,7658,7545,7445,7329,7207,7088,6999,6898,6783,6703,6600,6510,6507,6426,6324,6224,6143,6063,5984,5888,5814,5719,5647,5624,5573,5471,5388,5308,5246,5176,5082,5009,4954,4883,4823,4795,4764,4691,4640,4583,4516,4449,4395,4339,4283,4235,4180,4138,4082,4033,3991,3935,3879,3836,3797,3759,3700,3653,3620,3619,3582,3542,3490,3458,3409,3376,3346,3300,3275,3240,3238,3208,3168,3120,3086,3052,3024,2998,2950,2927,2897,2867,2838,2837,2788,2754,2722,2693,2666,2634,2603,2572,2551,2525,2488,2463,2438,2419,2398,2377,2356,2325,2301,2287,2245,2222,2196,2170,2145,2119,2098,2084,2068,2057,2050,2024,2003,1984,1964,1944,1912,1894,1880,1858,1848,1820,1801,1774,1747,1725,1700,1685,1666,1653,1638,1609,1595,1582,1568,1558,1534,1516,1500,1489,1478,1455,1444,1421,1410,1393,1367,1349,1338,1321,1310,1298,1288,1270,1258,1243,1224,1205,1189,1182,1169,1157,1144,1132,1122,1113,1098,1083,1072,1058,1048,1036,1024,1015,1002,994,986,975,969,960,950,923,911,900,891,887,872,864,855,846,834,821,814,809,803,794,788,783,777,770,761,752,743,739,729,724,716,706,701,697,693,687,678,670,664,655,646,636,631,625,616,609,604,599,592,587,584,582,576,569,565,554,549,547,543,533,525,522,521,515,508,501],[25589,23932,23822,23745,23684,23624,23538,23469,23393,23362,23291,22906,22842,22782,22716,22475,22378,22308,22243,22191,22135,22048,21981,21911,21842,21792,21728,21503,21442,21373,21311,21247,21139,21080,21028,20965,20890,20832,20762,20693,20635,20465,20401,20325,20257,20174,20088,20010,19917,19832,19655,19468,19377,19284,19186,19093,18935,18795,18688,18575,18497,18320,18219,18116,18004,17925,17720,17557,17450,17370,17285,17019,16940,16795,16703,16611,16516,16412,16237,16149,16050,15883,15803,15702,15512,15416,15328,15228,15140,15065,14865,14632,14543,14455,14381,14275,14200,14103,14006,13849,13740,13634,13551,13442,13342,13237,13083,12985,12902,12816,12735,12617,12316,12214,12139,12064,11934,11832,11735,11651,11567,11274,10909,10819,10741,10643,10477,10394,10315,10222,10134,10034,9962,9820,9745,9669,9455,9375,9304,9239,9180,9025,8961,8848,8725,8673,8587,8523,8461,8410,8362,8295,8220,8155,8077,8018,7957,7774,7722,7595,7533,7438,7384,7306,7247,7157,7096,7019,6959,6904,6841,6722,6632,6528,6451,6451,6374,6203,6120,6054,5980,5894,5795,5612,5525,5446,5446,5356,5270,5194,5136,5078,4999,4912,4853,4797,4728,4627,4569,4495,4430,4367,4312,4228,4149,4083,4019,3962,3887,3822,3758,3706,3647,3592,3528,3480,3432,3378,3332,3272,3221,3183,3140,3086,3047,3002,2965,2965,2930,2887,2844,2813,2761,2735,2697,2666,2639,2601,2586,2570,2537,2502,2472,2453,2407,2363,2336,2310,2278,2244,2227,2208,2174,2149,2130,2109,2077,2038,2011,1984,1956,1936,1903,1883,1856,1836,1808,1782,1756,1732,1714,1698,1672,1652,1652,1634,1616,1588,1574,1554,1531,1518,1498,1484,1468,1468,1448,1437,1420,1406,1391,1371,1357,1348,1329,1312,1292,1282,1282,1263,1255,1244,1228,1221,1211,1200,1185,1175,1162,1140,1127,1110,1093,1080,1068,1058,1051,1043,1027,1017,1006,997,990,977,970,962,953,944,941,941,933,923,913,900,893,880,869,859,846,838,833,823,814,808,800,787,779,769,762,757,750,739,728,720,712,698,693,680,675,667,660,654,650,645,636,627,618,608,603,599,590,586,580,575,569,558,545,541,538,534,527,523,523,520,512,500,494,488,483,480,472,468,467,463,460,451,447,439,435,431,424,424,422,418,413,408,407,401,399,393,387,383,377,374,369,365,363,360,358,353,349,346,340,337,334,329,327,325,319,317,310,307,306,300,298,297,289,286,275,271,266,262,259,258,258,257,251,248,245,244,241,239,235,233,230,224,221,220,218,216,214],[2115,1909,1902,1897,1891,1887,1877,1871,1866,1858,1851,1811,1809,1803,1799,1774,1767,1758,1753,1747,1744,1728,1724,1719,1717,1713,1705,1690,1687,1676,1673,1670,1654,1651,1643,1633,1627,1624,1618,1615,1610,1589,1585,1575,1569,1567,1563,1561,1554,1549,1537,1525,1518,1505,1496,1489,1483,1474,1464,1461,1456,1441,1430,1420,1412,1409,1396,1386,1381,1373,1369,1358,1345,1339,1330,1324,1316,1310,1297,1293,1288,1280,1277,1268,1258,1248,1239,1234,1232,1225,1211,1195,1191,1185,1182,1177,1175,1167,1161,1146,1142,1134,1123,1120,1112,1102,1090,1084,1079,1069,1065,1061,1046,1039,1035,1026,1014,1010,1001,993,986,971,948,941,934,929,920,919,914,911,909,900,898,886,879,876,863,856,851,849,846,839,833,820,808,804,799,796,792,790,786,782,780,775,769,767,764,751,748,734,725,720,712,707,705,695,690,687,680,677,673,659,655,652,648,648,640,623,615,611,605,600,594,577,572,569,569,559,550,544,538,533,530,527,524,520,510,504,499,494,494,488,485,474,465,463,459,454,447,439,434,431,425,419,416,412,407,404,401,396,391,384,383,381,380,376,373,373,373,373,372,370,366,363,361,357,349,346,345,345,341,340,339,336,332,330,329,328,325,325,323,321,316,314,314,312,308,306,300,300,299,296,295,293,292,291,287,287,284,283,282,281,278,276,276,276,275,272,270,267,267,267,264,263,261,261,258,258,255,253,252,251,247,244,243,242,242,241,241,241,241,239,238,237,235,232,230,228,227,224,224,222,221,221,220,220,220,218,218,212,211,209,207,206,205,203,200,200,199,199,196,195,195,194,191,188,187,185,185,185,181,180,179,179,177,177,177,176,175,174,171,170,169,169,168,167,166,166,164,163,161,160,159,159,159,157,157,153,153,152,151,151,151,151,151,150,145,144,144,144,142,140,138,136,135,131,130,127,127,127,124,124,123,120,119,118,117,117,114,113,110,110,110,110,110,109,107,106,104,104,104,101,98,97,95,95,95,95,95,94,93,92,91,90,88,87,86,86,85,85,85,85,85,83,82,82,80,80,80,79,79,77,76,76,75,75,75,75,74,74,73,73,71,71,70,70,70,70,70,70,69],[36901,34552,34438,34351,34260,34158,34055,33958,33880,33795,33711,33321,33221,33120,33046,32762,32647,32574,32479,32405,32330,32197,32119,32044,31937,31844,31765,31513,31446,31346,31272,31158,31011,30931,30874,30787,30702,30621,30525,30434,30349,30159,30068,29981,29890,29778,29688,29587,29476,29385,29196,29010,28895,28792,28683,28576,28414,28215,28086,27965,27843,27648,27525,27393,27252,27137,26934,26774,26670,26551,26443,26160,26056,25893,25791,25673,25555,25435,25219,25126,25021,24814,24723,24588,24359,24252,24151,24046,23883,23786,23497,23265,23181,23078,22976,22849,22743,22621,22500,22309,22197,22091,21975,21833,21689,21581,21397,21246,21125,21003,20889,20759,20385,20259,20130,20010,19840,19720,19595,19487,19365,18970,18532,18420,18309,18206,17996,17873,17766,17631,17530,17387,17282,17067,16970,16853,16596,16473,16364,16259,16184,16016,15918,15745,15567,15483,15383,15301,15204,15123,15019,14922,14829,14751,14675,14601,14519,14263,14184,13991,13919,13790,13699,13602,13503,13341,13259,13163,13077,13013,12911,12763,12629,12493,12364,12362,12245,11976,11848,11757,11651,11550,11428,11127,11003,10869,10868,10742,10611,10485,10348,10231,10133,10003,9903,9785,9690,9554,9467,9353,9247,9158,9076,8920,8820,8693,8597,8508,8382,8262,8153,8059,7973,7864,7766,7671,7580,7500,7397,7315,7207,7131,7052,6955,6879,6789,6723,6723,6655,6598,6530,6476,6417,6363,6280,6226,6149,6085,6059,6027,5979,5919,5855,5796,5736,5673,5624,5570,5516,5463,5447,5404,5345,5302,5245,5196,5130,5087,5050,5016,4974,4920,4885,4852,4805,4758,4694,4653,4614,4572,4539,4492,4460,4429,4428,4393,4352,4304,4259,4192,4156,4116,4078,4052,4029,4027,3995,3964,3928,3896,3870,3835,3804,3763,3726,3696,3667,3648,3647,3610,3588,3565,3527,3493,3452,3415,3384,3361,3336,3307,3283,3255,3237,3206,3183,3159,3136,3120,3101,3065,3048,3018,2984,2952,2924,2899,2875,2838,2819,2814,2790,2774,2750,2729,2709,2676,2650,2626,2602,2578,2552,2527,2509,2495,2470,2448,2424,2410,2396,2374,2336,2318,2306,2284,2271,2244,2225,2201,2182,2167,2150,2135,2122,2109,2088,2057,2029,2011,1995,1974,1951,1934,1916,1893,1877,1863,1851,1833,1819,1796,1770,1751,1735,1724,1708,1691,1666,1656,1636,1621,1607,1590,1578,1562,1552,1535,1519,1507,1492,1475,1457,1452,1446,1437,1427,1413,1406,1396,1389,1387,1366,1359,1347,1337,1325,1318,1303,1296,1287,1281,1265,1252,1241,1235,1230,1218,1208,1199,1189,1176,1164,1151,1132,1124,1113,1105,1095,1085,1076,1067,1056,1049,1039,1032,1023,1015,1006,999,989,981,974,961,952,945,927,920,917,912,902,896,888],[48871,45620,45416,45261,45140,44997,44822,44682,44562,44448,44328,43574,43457,43326,43185,42711,42505,42373,42240,42104,41995,41828,41697,41577,41441,41320,41174,40796,40690,40555,40446,40298,40076,39972,39857,39716,39586,39463,39346,39227,39113,38761,38628,38491,38349,38188,38038,37903,37749,37560,37188,36834,36684,36494,36300,36145,35873,35565,35376,35189,35004,34723,34516,34325,34128,33933,33586,33273,33104,32939,32758,32192,32037,31775,31589,31438,31268,31088,30750,30564,30405,30090,29929,29730,29380,29195,29028,28861,28677,28527,28121,27694,27531,27369,27220,27051,26883,26681,26491,26211,26063,25871,25710,25492,25298,25116,24797,24622,24445,24263,24103,23883,23326,23168,23019,22851,22579,22388,22210,22035,21856,21245,20616,20455,20326,20173,19910,19748,19569,19412,19267,19065,18935,18656,18551,18399,18026,17847,17693,17576,17463,17165,17060,16833,16597,16478,16340,16236,16115,16009,15911,15781,15657,15539,15432,15345,15221,14881,14786,14552,14430,14274,14158,14035,13929,13727,13604,13456,13318,13213,13096,12883,12705,12540,12416,12414,12260,11952,11793,11661,11519,11385,11207,10840,10681,10500,10499,10340,10183,10030,9886,9772,9659,9502,9381,9246,9115,8937,8800,8676,8569,8455,8370,8221,8070,7919,7794,7673,7506,7376,7245,7144,7041,6923,6809,6702,6606,6530,6435,6334,6256,6172,6102,6002,5913,5823,5750,5750,5678,5566,5493,5420,5352,5283,5195,5132,5067,5000,4976,4932,4862,4810,4759,4712,4654,4594,4545,4482,4423,4366,4336,4303,4252,4204,4147,4096,4046,4002,3959,3912,3862,3819,3773,3737,3699,3657,3607,3569,3535,3500,3464,3419,3385,3356,3355,3326,3275,3236,3211,3160,3132,3091,3045,3016,2993,2991,2956,2931,2895,2869,2837,2795,2763,2720,2693,2657,2622,2589,2589,2559,2534,2501,2476,2452,2411,2382,2353,2332,2308,2277,2248,2226,2209,2176,2154,2129,2105,2078,2060,2033,2008,1982,1966,1952,1928,1906,1881,1860,1848,1838,1817,1796,1773,1755,1736,1709,1694,1679,1654,1637,1623,1605,1580,1561,1547,1525,1500,1488,1476,1457,1434,1416,1407,1394,1381,1353,1339,1315,1300,1291,1277,1269,1256,1248,1236,1218,1206,1197,1184,1173,1160,1149,1133,1123,1114,1102,1084,1068,1053,1046,1035,1026,1010,1000,994,982,962,945,936,925,915,907,899,890,886,878,866,856,850,843,832,821,812,804,795,776,764,756,749,742,728,720,714,703,698,690,687,679,676,670,662,657,653,643,638,632,628,625,622,617,607,602,595,589,583,574,570,563,559,558,550,545,538,535,531,528,518,514,511,504,494,491,488,481,473,467,462,458,454,451,448]],"guests":[198472,198472,198472,198472,198472,198472,198472,198472,198472,198472,198472,182280,181884,181490,181112,179440,178822,178447,177989,177621,177240,176658,176256,175868,175389,174983,174545,173145,172816,172390,172009,171489,170714,170348,169964,169511,169079,168647,168278,167857,167448,166217,165764,165299,164824,164289,163791,163298,162752,162152,160928,159704,159124,158501,157873,157319,156286,155244,154545,153928,153301,152160,151483,150824,150111,149504,148136,146998,146399,145800,145219,143299,142695,141734,141104,140515,139880,139202,137953,137359,136752,135578,135049,134379,133027,132419,131803,131130,130361,129802,128337,126679,126108,125511,124947,124294,123685,122995,122310,121241,120657,119950,119318,118516,117752,117079,115860,115133,114471,113813,113232,112465,110100,109404,108785,108126,107111,106419,105702,105061,104372,101806,99108,98443,97872,97250,96071,95437,94764,94051,93473,92671,92107,90997,90489,89892,88272,87595,87007,86472,86019,84851,84330,83368,82359,81897,81303,80842,80331,79853,79384,78827,78320,77832,77382,76971,76469,74878,74478,73429,72954,72240,71748,71192,70670,69790,69284,68684,68187,67753,67250,66361,65678,64939,64303,64299,63679,62194,61523,60996,60377,59846,59048,57447,56744,56015,56011,55326,54602,53980,53339,52755,52199,51464,50895,50332,49809,48977,48401,47866,47373,46893,46436,45693,45056,44369,43809,43288,42591,41965,41407,40891,40407,39864,39360,38906,38465,38060,37581,37107,36640,36249,35885,35375,34965,34533,34175,34172,33826,33415,33054,32736,32390,32063,31627,31315,30954,30633,30533,30345,30001,29684,29398,29134,28815,28445,28187,27926,27631,27348,27239,27047,26736,26504,26263,26002,25699,25451,25224,25003,24763,24532,24313,24128,23903,23670,23379,23159,22958,22735,22563,22310,22110,21917,21910,21728,21511,21238,21075,20814,20642,20466,20264,20102,19941,19931,19733,19577,19367,19199,19064,18884,18718,18483,18297,18151,17997,17854,17850,17648,17531,17375,17229,17083,16895,16746,16606,16481,16355,16187,16054,15925,15819,15664,15528,15418,15293,15178,15077,14894,14773,14643,14524,14394,14272,14153,14042,13927,13844,13811,13647,13537,13420,13317,13208,13047,12946,12840,12726,12632,12519,12390,12280,12184,12079,11941,11834,11745,11659,11567,11408,11315,11225,11136,11061,10909,10822,10712,10632,10548,10442,10368,10284,10212,10121,9982,9883,9789,9710,9633,9531,9469,9388,9312,9243,9149,9049,8961,8894,8828,8730,8660,8591,8524,8448,8354,8238,8164,8087,8025,7941,7871,7814,7738,7684,7609,7541,7485,7433,7362,7243,7197,7146,7101,7047,6946,6892,6830,6787,6738,6657,6617,6560,6506,6447,6396,6338,6291,6256,6214,6127,6070,6024,5985,5949,5894,5846,5808,5769,5728,5678,5623,5557,5505,5458,5419,5371,5323,5274,5230,5174,5133,5089,5057,5015,4974,4925,4894,4842,4806,4754,4713,4683,4658,4603,4555,4533,4501,4469,4436,4391],"day_cdf":[{"n":[37078,37078,37077,37077,37073,37070,37063,37060,37022,36940,36824,36662,36437,36156,35979,35799,35504,35150,34686,34178,33586,32942,31960,31190,30615,30053,29408,28885,28280,27745,27008,26369,25655,24983,24150,23556,22831,22233,21407,20873,20308,19653,19126,18296,17496,16680,16156,15480,14972,14424,14041,13677,13053,12613,12201,11574,11102,10460,9976,9478,9055,8557,8116,7747,7391,7105,6818,6552,6281,6063,5823,5609,5418,5209,5015,4830,4636,4469,4311,4162,4027,3903,3786,3654,3524,3398,3282,3150,3032,2904,2802,2695,2592,2518,2424,2328,2232,2150,2076,1999,1937],"fee":[7559367.67,7559367.67,7559361.36,7559361.36,7559188.45,7559121.22,7558045.16,7557448.16,7549586.16,7533370.21,7510347.14,7478059.14,7433355.5,7376976.87,7341871.62,7305978.14,7247124.03,7175698.98,7082161.99,6979976.27,6860125.85,6730507.12,6531838.81,6377317.18,6261255.67,6147911.22,6017131.27,5912418.73,5789972.99,5681533.05,5531349.15,5402473.84,5257091.88,5120307.52,4951255.0,4830649.0,4682480.1,4560845.84,4393639.06,4284603.49,4168583.17,4034838.17,3927665.17,3758546.17,3596276.06,3429489.55,3322903.27,3185029.26,3081255.8,2968533.46,2890019.85,2815839.72,2688589.19,2597829.19,2513082.32,2384659.72,2286640.13,2155443.96,2056004.79,1953512.22,1866652.77,1763632.07,1672623.07,1596906.92,1523162.92,1465251.61,1406188.61,1351304.61,1295525.52,1250951.11,1201915.71,1158079.71,1118571.71,1075400.46,1035780.15,997369.27,957463.27,923351.71,890568.42,859747.0,831182.0,805670.86,781089.36,753871.36,727701.36,701727.36,677293.36,650025.36,625443.36,599271.36,578223.36,556080.36,535133.36,519811.07,500455.07,480551.07,460647.07,443188.04,427969.4,412046.4,399128.29]},{"n":[14364,14363,14363,14363,14362,14360,14356,14352,14339,14324,14285,14240,14178,14095,14039,13991,13882,13801,13640,13466,13268,13066,12747,12469,12277,12105,11858,11672,11461,11283,11034,10789,10498,10262,9962,9746,9474,9244,8936,8761,8548,8289,8080,7778,7442,7104,6890,6634,6436,6210,6045,5903,5628,5450,5253,4971,4766,4461,4251,4023,3838,3615,3434,3284,3121,2986,2856,2741,2627,2516,2407,2310,2209,2112,2005,1941,1865,1794,1717,1646,1588,1535,1475,1427,1368,1325,1284,1243,1201,1165,1119,1074,1029,995,954,918,885,838,803,775,745],"fee":[2950683.46,2950484.46,2950484.46,2950484.46,2950463.35,2950408.99,2950057.96,2949539.22,2947062.57,2944128.47,2936317.47,2927362.47,2915000.75,2898232.33,2887237.17,2877646.96,2855793.76,2839474.76,2807317.63,2772287.12,2732788.36,2692371.5,2627987.28,2571665.01,2532757.01,2498387.52,2448437.06,2410573.06,2367884.06,2331617.78,2280653.68,2230890.45,2171281.45,2123422.3,2062465.4,2018902.76,1963454.14,1915384.14,1852392.14,1816996.07,1773109.07,1720050.72,1677328.76,1615190.28,1546076.28,1476264.28,1432753.17,1380459.17,1339056.5,1291798.23,1258084.63,1228976.63,1172451.63,1135812.56,1094262.79,1035294.79,992399.79,929188.99,885648.99,838526.99,800095.56,754018.56,717170.57,686022.92,652380.89,624165.89,596545.89,572610.89,549224.89,525835.89,503194.89,483091.89,462192.89,442139.89,419346.89,406360.89,390336.89,375707.89,358984.89,344055.89,332063.89,320866.89,308597.24,298470.17,286279.17,277572.17,268614.17,259805.17,251347.17,244083.17,234679.17,225174.17,215519.17,208125.81,199716.81,192302.81,185485.81,175632.81,168517.81,162845.81,156475.81]},{"n":[10113,10113,10111,10110,10108,10108,10107,10107,10099,10086,10066,10043,10019,9978,9953,9926,9876,9821,9732,9636,9523,9362,9140,8977,8864,8752,8587,8475,8327,8207,8022,7850,7657,7480,7242,7073,6885,6690,6449,6296,6126,5925,5762,5488,5271,4998,4826,4611,4430,4257,4132,4015,3790,3661,3481,3260,3106,2868,2699,2528,2397,2247,2115,2003,1883,1783,1669,1570,1489,1408,1327,1269,1203,1145,1082,1038,994,944,902,862,825,783,752,725,686,654,622,586,548,514,490,476,448,427,405,389,372,359,345,327,305],"fee":[2063563.26,2063563.26,2063546.85,2063523.83,2063433.17,2063433.17,2063398.35,2063398.35,2061923.64,2059543.3,2055950.72,2051331.07,2046524.77,2038315.77,2033090.77,2027859.58,2017862.26,2006747.85,1989103.26,1969949.07,1946862.07,1914447.54,1869898.69,1836861.69,1814028.42,1791181.29,1757996.29,1735408.29,1705604.74,1681414.12,1643699.12,1608642.78,1569121.49,1533279.92,1484816.79,1450285.79,1411573.79,1372175.48,1323016.48,1292043.05,1257532.6,1216012.75,1182775.75,1126967.64,1082821.7,1026642.27,991014.27,946906.63,909465.35,873638.35,848066.95,823869.82,777645.76,751433.9,714213.9,669584.9,638088.9,589226.9,554565.54,519805.35,493236.35,462186.35,435506.62,412657.32,388127.32,367413.7,343727.7,323738.95,307119.95,290650.95,273681.95,261689.95,248205.95,236263.95,223276.95,214070.95,205064.95,194864.95,186106.95,177346.95,169533.95,161075.95,154756.95,149183.95,141322.95,134804.95,128428.0,120814.0,112752.0,105686.0,100910.0,97924.0,92302.0,88023.0,83595.0,80011.0,76178.0,73541.0,70755.0,67123.0,62445.0]},{"n":[4614,4614,4614,4614,4614,4614,4614,4614,4611,4609,4601,4590,4574,4560,4549,4534,4516,4482,4439,4405,4348,4288,4210,4138,4091,4049,3983,3927,3860,3810,3731,3654,3561,3478,3356,3279,3166,3082,2963,2900,2817,2732,2654,2538,2410,2284,2212,2119,2044,1968,1905,1859,1741,1674,1611,1518,1442,1334,1246,1165,1089,1010,940,875,822,770,715,688,658,624,600,572,546,520,499,473,446,424,403,386,369,363,344,330,318,305,293,280,269,259,252,239,225,210,204,194,183,175,166,161,157],"fee":[941740.62,941740.62,941740.62,941740.62,941740.62,941740.62,941740.62,941740.62,941143.62,940745.62,939153.62,936964.62,933780.62,931119.64,928880.64,925845.64,922263.64,915341.33,906921.62,900105.62,888612.62,876422.62,860765.87,846431.44,837078.44,828823.55,815289.55,804185.71,790502.71,780352.71,764374.44,748923.75,729966.75,713226.5,688648.5,672975.5,650038.5,632957.46,608876.46,596006.43,579039.43,561474.43,545552.43,522083.49,495532.36,469958.36,455280.36,436273.36,421268.27,406050.69,392987.58,383483.58,359664.48,345981.48,333244.48,314437.48,298813.48,276771.48,258959.48,241990.48,226066.48,209545.48,195215.48,181830.48,170643.76,160145.76,148900.76,143197.02,136977.02,129911.02,125035.02,119313.02,114089.02,108765.02,104236.02,98862.02,93289.02,88511.02,84082.92,80599.92,77216.92,75772.92,71722.53,68910.24,66472.24,63785.24,61397.24,58760.24,56371.24,54331.24,52838.24,50101.24,47215.24,44180.24,42986.24,40846.24,38657.24,37065.24,35024.24,33829.24,32983.24]},{"n":[13721,13721,13721,13719,13718,13716,13716,13715,13709,13699,13674,13637,13594,13553,13510,13475,13418,13336,13223,13081,12926,12756,12453,12222,12051,11918,11711,11551,11338,11144,10854,10605,10326,10038,9694,9448,9120,8850,8513,8310,8046,7757,7508,7111,6761,6344,6135,5866,5632,5398,5236,5059,4803,4587,4393,4103,3870,3548,3325,3108,2901,2681,2476,2329,2175,2031,1914,1816,1722,1633,1551,1477,1402,1327,1247,1191,1124,1063,1009,973,928,871,822,794,754,714,685,652,631,610,574,542,512,485,457,433,415,396,378,354,333],"fee":[2802067.93,2802067.93,2802067.93,2802048.43,2802005.43,2801815.29,2801815.29,2801774.98,2800530.98,2798799.74,2793988.45,2786687.48,2778238.67,2770012.4,2761226.1,2754298.8,2742887.36,2726519.15,2703682.15,2675254.68,2644317.9,2609889.02,2549010.44,2502041.44,2467657.0,2440579.77,2398587.56,2366557.22,2323459.41,2284558.86,2226038.18,2175487.18,2118401.91,2059372.13,1989345.82,1939191.82,1873016.01,1817936.01,1749878.0,1708824.25,1654621.94,1595510.94,1544755.73,1463431.61,1392252.24,1307017.31,1264200.67,1209610.87,1161494.87,1113728.87,1080076.25,1043198.35,990884.58,947283.43,907177.43,847650.58,799895.7,733607.52,688230.52,643347.52,600654.52,555574.52,513279.52,483126.52,451430.52,421472.68,397039.68,376837.68,357631.68,339070.68,322026.54,306660.19,290905.12,275180.12,258660.12,247366.12,233799.89,221110.89,209864.89,202250.89,192961.36,181293.08,171042.08,165420.08,156860.08,148850.08,142829.08,135812.08,131383.08,127104.08,119740.08,112972.08,106902.08,101279.08,95157.08,90181.08,86299.08,82518.08,78686.08,73910.08,69631.08]},{"n":[6490,6490,6490,6490,6490,6490,6490,6490,6484,6483,6475,6465,6452,6442,6423,6415,6399,6372,6328,6281,6215,6143,6020,5913,5870,5799,5716,5656,5573,5504,5380,5271,5138,5008,4873,4743,4606,4446,4254,4152,4026,3858,3718,3525,3354,3166,3041,2890,2778,2640,2549,2473,2332,2237,2138,1976,1854,1677,1567,1472,1389,1280,1200,1128,1043,987,923,865,815,765,726,704,668,625,577,538,514,487,458,445,426,407,394,371,352,339,327,305,287,269,255,236,226,216,209,199,187,176,153,146,140],"fee":[1390411.88,1390411.88,1390411.88,1390411.88,1390411.88,1390411.88,1390411.88,1390411.88,1389117.88,1388868.88,1387276.88,1385236.88,1382499.88,1380595.06,1376723.28,1375031.41,1371797.41,1366297.1,1357319.21,1347845.34,1334123.48,1319145.48,1293657.36,1270714.36,1261651.38,1246682.67,1229115.67,1216275.67,1198727.7,1184146.7,1157970.7,1135079.7,1106489.87,1079369.87,1051104.87,1023677.77,994610.2,960870.2,919562.2,897837.9,870313.9,834181.9,803271.9,762364.9,726033.66,686221.66,658846.66,626447.66,602980.99,573318.99,553809.99,536616.92,505911.22,485506.22,464105.22,429167.22,402860.34,364757.24,340767.24,319812.24,301795.24,278604.24,261434.24,245806.24,227691.24,215547.24,201811.24,189619.24,179019.24,168069.24,159608.24,154730.24,147066.24,137509.24,127057.24,118446.24,113570.24,107747.24,101476.24,98439.24,94258.24,90277.24,87290.24,82363.24,77982.24,75261.0,72723.0,68095.0,63863.0,59831.0,56395.0,52564.0,50274.0,47884.0,46391.0,44201.0,41663.0,39074.0,33997.0,32404.0,31110.0]}],"guests_meta":{"ord_all":47032.3,"g_all":36222.5,"g_all_6m_distinct":198472,"ord_day":7901.7,"g_day":7161.3,"g_day_paid":7153.3,"g_day_thresholds":{"0":7153.3,"1500":5498.5,"1800":4698.7,"2000":4198.3,"2500":2911.2},"ord_eve":39130.7,"g_eve_all":31105.7,"g_eve_199":28342.2,"g_eve_thresholds":{"3100":5312.3,"3500":3326.3,"3769":2539.2}}};
+
 const K_FOOD = 1 - 0.2584 - 0.0112 - 0.013; // 0.7174
 const K_SVC = 1 / 1.22 - 0.013;             // 0.806672...
 const TAX = 0.22;
 const FEE_BASE = 199;
 const FEE_MID = 99;
-const K_NEW_EVE = 0.90;
-
-// Fixed strictly by TЗ:
-// Day: Mon-Thu (1..4), 10:00-17:00, 50% discount
-// Scale: Mon-Thu outside 10:00-17:00 + Fri, Sat, Sun all day (eveMode=2)
-const TZ_DAY_DOW = 4;
-const TZ_DAY_HR_END = 17;
 const TZ_DAY_DISC = 0.5;
-const TZ_EVE_MODE = 2;
+const WEEKDAYS_MO = 17.39;
+const DAYS_MO = 30.44;
+const GM = DB.guests_meta;
 
 const fmtInt = (v, sgn=false) => {
   const r = Math.round(v);
   if (r === 0) return "0";
   return (r > 0 ? (sgn ? "+" : "") : "−") + Math.abs(r).toLocaleString("ru-RU");
+};
+const fmt1 = (v, sgn=false) => {
+  if (Math.abs(v) < 0.05) return "0,0";
+  return (v > 0 ? (sgn ? "+" : "") : "−") + Math.abs(v).toLocaleString("ru-RU", {minimumFractionDigits:1, maximumFractionDigits:1});
 };
 const fmtRub = (v, sgn=false) => fmtInt(v, sgn) + " ₽";
 const fmtRub2 = (v, sgn=false) => {
@@ -412,6 +441,11 @@ const fmtPct = (v, d=2, sgn=true) => {
   if (Math.abs(v) < 1e-9) return (0).toFixed(d).replace(".", ",") + "%";
   return (v > 0 ? (sgn ? "+" : "") : "−") + Math.abs(v*100).toLocaleString("ru-RU", {minimumFractionDigits:d, maximumFractionDigits:d}) + "%";
 };
+
+function getDayGuests(minChk) {
+  const map = GM.g_day_thresholds;
+  return map[String(minChk)] !== undefined ? map[String(minChk)] : GM.g_day_paid;
+}
 
 function sumCdfIdx(ef, idx) {
   let s = 0;
@@ -433,32 +467,36 @@ function lookupCdf(ef, val) {
   return sumCdfIdx(ef, lo) * (1 - t) + sumCdfIdx(ef, hi) * t;
 }
 
-function calcHybrid(cfg) {
+function calcDelivery(cfg) {
   const dishP = cfg.dishP || 269;
-  const acq = cfg.acqOn ? 100 : 0;
-  const fulfill = 270.75 + 4.46 + 60 + acq;
+  const kitCost = cfg.kitOn ? 60 : 0;
+  const acqCost = cfg.acqOn ? 100 : 0;
+  const varBase = 270.75 + 4.46; // 275.21
+  const fulfill = varBase + kitCost + acqCost;
   const dayKNew = cfg.dayKNew !== undefined ? cfg.dayKNew : 0.90;
+  const eveKNew = cfg.eveKNew !== undefined ? cfg.eveKNew : 0.90;
+
   const dayFlags = new Array(13).fill(0);
   const eveFlags = new Array(13).fill(0);
   for (let i = 0; i < 13; i++) {
     const s = DB.slices[i];
-    const df = (s.d1 >= 1 && s.d2 <= TZ_DAY_DOW && s.h1 >= 10 && s.h2 <= TZ_DAY_HR_END) ? 1 : 0;
+    const df = (s.d1 >= 1 && s.d2 <= 4 && s.h1 >= 10 && s.h2 <= 17) ? 1 : 0;
     dayFlags[i] = df;
     eveFlags[i] = df === 1 ? 0 : 1;
   }
-
   const agg = (flags) => {
-    let o=0, e=0, pay=0, fee=0, fd=0, fd199=0, sets=0, svc=0;
+    let o=0, e=0, pr=0, pay=0, fee=0, fd=0, fd199=0, sets=0, svc=0;
     for (let i=0;i<13;i++) if (flags[i]) {
       const s = DB.slices[i];
-      o+=s.o; e+=s.e; pay+=s.pay; fee+=s.fee; fd+=s.fd; fd199+=s.fd199; sets+=s.sets; svc+=s.svc;
+      o+=s.o; e+=s.e; pr+=s.pr; pay+=s.pay; fee+=s.fee; fd+=s.fd; fd199+=s.fd199; sets+=s.sets; svc+=s.svc;
     }
-    return {o,e,pay,fee,fd,fd199,sets,svc};
+    return {o,e,pr,pay,fee,fd,fd199,sets,svc};
   };
   const ds = agg(dayFlags), es = agg(eveFlags);
 
   // DAY BLOCK (Mon-Thu 10:00-17:00, -50%)
-  const dChkNb = ds.o > 0 ? (ds.pay - ds.fee) / ds.o : 0;
+  const dChkNb = (ds.pay - ds.fee) / ds.o;
+  const dAvgFood = ds.fd / ds.o;
   const dOther = ds.pay - ds.fee - ds.fd;
   let dPaidElig=0, dFeeElig=0, dCand=0;
   const di = Math.round(cfg.dayMinChk / 50);
@@ -474,7 +512,7 @@ function calcHybrid(cfg) {
     for (let j=0;j<DB.meta.day_slice_idx.length;j++) if (dayFlags[DB.meta.day_slice_idx[j]]) nLo += DB.day_cdf[j].n[loIdx] / 6;
     dCand = Math.max(0, nLo - dPaidElig);
   }
-  const dTopN = dCand * cfg.take1;
+  const dTopN = dCand * cfg.dayTake;
   const dAvgFee = dPaidElig > 0 ? dFeeElig / dPaidElig : 0;
   const dDisc0 = dFeeElig * TZ_DAY_DISC;
   const dDiscTop = dTopN * dAvgFee * TZ_DAY_DISC;
@@ -490,6 +528,12 @@ function calcHybrid(cfg) {
   const dEbt0 = -(dDisc0 + dDiscTop) * K_SVC + dTopFood * K_FOOD;
   const dEbt = dEbt0 + dChkFood * K_FOOD + dNewN * dNewContrib;
   const dDrev = dTopFood + dChkFood + dNewN * dNewFood + dNewN * dNewAdd + (dNewN * dNewFee - dDisc0 - dDiscTop);
+  const dFreq = ds.o / GM.g_day;
+  const dEligGuests = getDayGuests(cfg.dayMinChk);
+
+  const s1BeOrd = (dEbt0 + dChkFood * K_FOOD) >= 0 ? 0 : (dNewContrib > 0 ? Math.ceil(-(dEbt0 + dChkFood * K_FOOD) / dNewContrib) : -1);
+  const s1BeOrdNoChk = dEbt0 >= 0 ? 0 : (dNewContrib > 0 ? Math.ceil(-dEbt0 / dNewContrib) : -1);
+  const s1BeChkRub = dEbt0 >= 0 ? 0 : -dEbt0 / (ds.o * K_FOOD);
 
   // SCALE BLOCK (Mon-Thu evenings + Fri-Sat-Sun all day)
   const t1 = Math.min(cfg.t1, cfg.t2 - 1);
@@ -500,8 +544,8 @@ function calcHybrid(cfg) {
   const c1 = lookupCdf(eveFlags, t1 - dishP) - lookupCdf(eveFlags, Math.min(t1, t2 - dishP));
   const c2 = lookupCdf(eveFlags, Math.max(t1, t2 - dishP)) - lookupCdf(eveFlags, t2);
   const c12 = lookupCdf(eveFlags, t2 - dishP) - lookupCdf(eveFlags, Math.max(t1, t2 - dishP));
-  const pTopNew = lookupCdf(eveFlags, Math.ceil(t2 / K_NEW_EVE)) / es.e;
-  const pMidNew = lookupCdf(eveFlags, Math.ceil(t1 / K_NEW_EVE)) / es.e - pTopNew;
+  const pTopNew = lookupCdf(eveFlags, Math.ceil(t2 / eveKNew)) / es.e;
+  const pMidNew = lookupCdf(eveFlags, Math.ceil(t1 / eveKNew)) / es.e - pTopNew;
 
   const eTop1 = c1 * cfg.take1;
   const eTop2 = c2 * cfg.take2;
@@ -514,7 +558,7 @@ function calcHybrid(cfg) {
   const eDiscAll = eDiscBase + eDiscTop;
   const eDiscZeroAll = (FEE_BASE - FEE_MID) * nMid + FEE_BASE * nTop + (FEE_BASE - FEE_MID) * eTop1 + FEE_MID * eTop2 + FEE_BASE * eTop12;
   const eNewFee = FEE_BASE - (FEE_BASE - FEE_MID) * pMidNew - (FEE_BASE - cfg.feeTop) * pTopNew;
-  const eNewFood = eAvgFood * K_NEW_EVE;
+  const eNewFood = eAvgFood * eveKNew;
   const eNewContrib = eNewFood * K_FOOD + eNewFee * K_SVC + DB.meta.addon_199_contrib - fulfill;
   const eNewN = es.e * cfg.eveOrd;
   const eEbt0 = -eDiscAll * K_SVC + eTopFood * K_FOOD;
@@ -522,253 +566,244 @@ function calcHybrid(cfg) {
   const eEbt = eEbt0 + eNewN * eNewContrib;
   const eDrev = eTopFood + eNewN * eNewFood + eNewN * DB.meta.addon_199_rev + (eNewN * eNewFee - eDiscAll);
   const win49 = ((eDiscZeroAll - eDiscAll) * K_SVC + eNewN * (cfg.feeTop * pTopNew) * K_SVC) * (1 - TAX);
+  const eFreq = es.e / GM.g_eve_199;
 
+  // COMBINED HYBRID
   const totNp0 = (dEbt0 + eEbt0) * (1 - TAX);
   const totNp = (dEbt + eEbt) * (1 - TAX);
   const totDrev = dDrev + eDrev;
   const totFeeDelta = (dNewN * dNewFee - dDisc0 - dDiscTop) + (eNewN * eNewFee - eDiscAll);
   const wContrib = (dNewN + eNewN) > 0 ? (dNewN * dNewContrib + eNewN * eNewContrib) / (dNewN + eNewN) : (ds.o * dNewContrib + es.e * eNewContrib) / (ds.o + es.e);
-
-  const mTopEve = eTopN > 0 ? (eTopFood * K_FOOD - eDiscTop * K_SVC) / eTopN : dishP * K_FOOD;
-  const beEveTop = eEbtNoTop >= 0 ? 0 : (mTopEve > 0 ? Math.ceil(-eEbtNoTop / mTopEve) : -1);
-  const beEveTopPct = (beEveTop >= 0 && eCand > 0) ? beEveTop / eCand : 0;
-  const beDayChkRub = dEbt0 >= 0 ? 0 : -dEbt0 / (ds.o * K_FOOD);
-  const beEveChkRub = eEbt0 >= 0 ? 0 : -eEbt0 / (es.e * K_FOOD);
-  const beHybChkRub = (dEbt0 + eEbt0) >= 0 ? 0 : -(dEbt0 + eEbt0) / ((ds.o + es.e) * K_FOOD);
-  const beHybTopEq = (dEbt0 + eEbtNoTop) >= 0 ? 0 : Math.ceil(-(dEbt0 + eEbtNoTop) / (dishP * K_FOOD));
-
-  const beDayOrdW = (dEbt0 + dChkFood * K_FOOD) >= 0 ? 0 : (dNewContrib > 0 ? Math.ceil(-(dEbt0 + dChkFood * K_FOOD) / dNewContrib) : -1);
-  const beDayOrdNo = dEbt0 >= 0 ? 0 : (dNewContrib > 0 ? Math.ceil(-dEbt0 / dNewContrib) : -1);
-  const beEveOrd = eEbt0 >= 0 ? 0 : (eNewContrib > 0 ? Math.ceil(-eEbt0 / eNewContrib) : -1);
-  const beHybOrdW = (dEbt0 + dChkFood * K_FOOD + eEbt0) >= 0 ? 0 : (wContrib > 0 ? Math.ceil(-(dEbt0 + dChkFood * K_FOOD + eEbt0) / wContrib) : -1);
-  const beHybOrdNo = (dEbt0 + eEbt0) >= 0 ? 0 : (wContrib > 0 ? Math.ceil(-(dEbt0 + eEbt0) / wContrib) : -1);
+  const hBeOrd = (dEbt0 + dChkFood * K_FOOD + eEbt0) >= 0 ? 0 : (wContrib > 0 ? Math.ceil(-(dEbt0 + dChkFood * K_FOOD + eEbt0) / wContrib) : -1);
+  const hBeOrdNoChk = (dEbt0 + eEbt0) >= 0 ? 0 : (wContrib > 0 ? Math.ceil(-(dEbt0 + eEbt0) / wContrib) : -1);
+  const hBeTopEq = (dEbt0 + eEbtNoTop) >= 0 ? 0 : Math.ceil(-(dEbt0 + eEbtNoTop) / (dishP * K_FOOD));
+  const hBeChkRub = (dEbt0 + eEbt0) >= 0 ? 0 : -(dEbt0 + eEbt0) / ((ds.o + es.e) * K_FOOD);
+  const eBeOrd = eEbt0 >= 0 ? 0 : (eNewContrib > 0 ? Math.ceil(-eEbt0 / eNewContrib) : -1);
+  const chanFreq = DB.meta.chan_ord / GM.g_all;
 
   return {
-    ds, es, dPaidElig, dDisc0, dDiscTop, dTopFood, dTopN, dCand, dEbt0, dNp0: dEbt0*(1-TAX), dNp: dEbt*(1-TAX), dDrev, dFeeD: dNewN*dNewFee-dDisc0-dDiscTop,
-    eDiscBase, eDiscAll, eTopFood, eTopN, eCand, eEbt0, eNp0: eEbt0*(1-TAX), eNp: eEbt*(1-TAX), eDrev, eFeeD: eNewN*eNewFee-eDiscAll, win49,
-    totNp0, totNp, totDrev, totFeeDelta,
-    beEveTop, beEveTopPct, beDayChkRub, beEveChkRub, beHybChkRub, beHybTopEq,
-    beDayOrdW, beDayOrdNo, beEveOrd, beHybOrdW, beHybOrdNo,
+    kitCost, acqCost, varBase, fulfill,
+    ds, es, dChkNb, dAvgFood, dOther, dPaidElig, dFeeElig, dCand, dTopN, dAvgFee,
+    dDisc0, dDiscTop, dTopFood, dChkFood, dNewN, dNewNb, dNewFee, dNewContrib,
+    dEbt0, dNp0: dEbt0*(1-TAX), dNp: dEbt*(1-TAX), dDrev, dFeeD: dNewN*dNewFee-dDisc0-dDiscTop,
+    dFreq, dEligGuests, s1BeOrd, s1BeOrdNoChk, s1BeChkRub,
+    eAvgFood, nMid, nTop, c1, c2, c12, eCand, eTop1, eTop2, eTop12, eTopN, eTopFood,
+    eDiscBase, eDiscTop, eDiscAll, eNewFee, eNewFood, eNewContrib, eNewN,
+    eEbt0, eNp0: eEbt0*(1-TAX), eNp: eEbt*(1-TAX), eDrev, eFeeD: eNewN*eNewFee-eDiscAll,
+    win49, eFreq, eBeOrd,
+    totNp0, totNp, totDrev, totFeeDelta, wContrib, hBeOrd, hBeOrdNoChk, hBeTopEq, hBeChkRub, chanFreq,
   };
 }
 
-const PRESETS = {
-  tz_49: {dayMinChk:0,    dayOrd:0.025, dayChk:0.00, dayKNew:0.90, feeTop:49, dishP:269, t1:3100, t2:3769, take1:0.18, take2:0.10, eveOrd:0.012, acqOn:true},
-  tz_0:  {dayMinChk:0,    dayOrd:0.025, dayChk:0.00, dayKNew:0.90, feeTop:0,  dishP:269, t1:3100, t2:3769, take1:0.18, take2:0.10, eveOrd:0.012, acqOn:true},
-  opt:   {dayMinChk:2000, dayOrd:0.025, dayChk:0.00, dayKNew:0.90, feeTop:49, dishP:269, t1:3500, t2:3769, take1:0.18, take2:0.10, eveOrd:0.012, acqOn:true},
-  opus:  {dayMinChk:0,    dayOrd:0.020, dayChk:0.02, dayKNew:1.00, feeTop:49, dishP:269, t1:3100, t2:3769, take1:0.22, take2:0.22, eveOrd:0.020, acqOn:true},
-};
+
+const DEFAULTS = { dayMinChk: 0, dayOrd: 2.5, dayChk: 0.0, dayTake: 18, dayKNew: 90, feeTop: 49, dishP: 269, t1: 3100, t2: 3769, take1: 18, take2: 10, eveOrd: 1.2, kitOn: true, acqOn: true };
+const SLIDER_IDS = ["dayOrd","dayChk","dayTake","dayKNew","dishP","t1","t2","take1","take2","eveOrd"];
 
 function readCfg() {
   return {
-    dayMinChk: +document.getElementById("dayMinChk").value,
-    dayOrd: +document.getElementById("dayOrd").value / 100,
-    dayChk: +document.getElementById("dayChk").value / 100,
-    dayKNew: document.getElementById("dayKNew90").checked ? 0.90 : 1.00,
-    feeTop: +document.getElementById("feeTop").value,
-    dishP: +document.getElementById("dishP").value,
-    t1: +document.getElementById("t1").value,
-    t2: +document.getElementById("t2").value,
-    take1: +document.getElementById("take1").value / 100,
-    take2: +document.getElementById("take2").value / 100,
-    eveOrd: +document.getElementById("eveOrd").value / 100,
+    dayMinChk: Number(document.getElementById("dayMinChk").value),
+    dayOrd: Number(document.getElementById("dayOrd").value) / 100,
+    dayChk: Number(document.getElementById("dayChk").value) / 100,
+    dayTake: Number(document.getElementById("dayTake").value) / 100,
+    dayKNew: Number(document.getElementById("dayKNew").value) / 100,
+    feeTop: Number(document.getElementById("feeTop").value),
+    dishP: Number(document.getElementById("dishP").value),
+    t1: Number(document.getElementById("t1").value),
+    t2: Number(document.getElementById("t2").value),
+    take1: Number(document.getElementById("take1").value) / 100,
+    take2: Number(document.getElementById("take2").value) / 100,
+    eveOrd: Number(document.getElementById("eveOrd").value) / 100,
+    eveKNew: 0.90,
+    kitOn: document.getElementById("kitOn").checked,
     acqOn: document.getElementById("acqOn").checked,
   };
 }
 
-function applyCfg(p) {
-  document.getElementById("dayMinChk").value = p.dayMinChk;
-  document.getElementById("dayOrd").value = (p.dayOrd * 100).toFixed(1);
-  document.getElementById("dayChk").value = (p.dayChk * 100).toFixed(1);
-  document.getElementById("dayKNew90").checked = p.dayKNew < 0.99;
-  document.getElementById("feeTop").value = p.feeTop;
-  document.getElementById("dishP").value = p.dishP;
-  document.getElementById("t1").value = p.t1;
-  document.getElementById("t2").value = p.t2;
-  document.getElementById("take1").value = Math.round(p.take1 * 100);
-  document.getElementById("take2").value = Math.round(p.take2 * 100);
-  document.getElementById("eveOrd").value = (p.eveOrd * 100).toFixed(1);
-  document.getElementById("acqOn").checked = p.acqOn;
+function isDirty() {
+  return (
+    Number(document.getElementById("dayMinChk").value) !== DEFAULTS.dayMinChk ||
+    Number(document.getElementById("feeTop").value) !== DEFAULTS.feeTop ||
+    document.getElementById("kitOn").checked !== DEFAULTS.kitOn ||
+    document.getElementById("acqOn").checked !== DEFAULTS.acqOn ||
+    SLIDER_IDS.some(id => Number(document.getElementById(id).value) !== DEFAULTS[id])
+  );
 }
 
-function applyPreset(key) {
-  applyCfg(PRESETS[key]);
-  document.querySelectorAll(".preset").forEach(b => b.classList.toggle("active", b.dataset.preset === key));
+function applyDefaults(flashBtn) {
+  document.getElementById("dayMinChk").value = DEFAULTS.dayMinChk;
+  document.getElementById("feeTop").value = DEFAULTS.feeTop;
+  SLIDER_IDS.forEach(id => document.getElementById(id).value = DEFAULTS[id]);
+  document.getElementById("kitOn").checked = DEFAULTS.kitOn;
+  document.getElementById("acqOn").checked = DEFAULTS.acqOn;
+  try { window.history.replaceState(null, "", window.location.pathname); } catch (_) {}
   render();
+  if (flashBtn) {
+    const old = flashBtn.textContent;
+    flashBtn.textContent = "Сброшено ✓";
+    flashBtn.classList.add("btn-ok");
+    setTimeout(() => { flashBtn.textContent = old; flashBtn.classList.remove("btn-ok"); }, 1400);
+  }
 }
 
 function loadFromUrl() {
   const sp = new URLSearchParams(window.location.search);
-  if ([...sp.keys()].length === 0) return;
-  const p = {...PRESETS.tz_49};
-  const num = (k, d, lo, hi) => { const v = parseFloat(sp.get(k)); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
-  if (sp.has("dm")) {
-    const dm = num("dm", 0, 0, 2500);
-    if ([0,1500,1800,2000,2500].includes(dm)) p.dayMinChk = dm;
-  }
-  if (sp.has("do")) p.dayOrd = num("do", 2.5, 0, 8) / 100;
-  if (sp.has("dc")) p.dayChk = num("dc", 0, 0, 6) / 100;
-  if (sp.has("dk")) p.dayKNew = sp.get("dk") === "1" ? 1.0 : 0.9;
-  if (sp.has("ft")) p.feeTop = sp.get("ft") === "0" ? 0 : 49;
-  if (sp.has("dp")) p.dishP = Math.round(num("dp", 269, 150, 500));
-  if (sp.has("t1")) p.t1 = Math.round(num("t1", 3100, 2000, 4500));
-  if (sp.has("t2")) p.t2 = Math.round(num("t2", 3769, 2500, 5000));
-  if (sp.has("r1")) p.take1 = num("r1", 18, 0, 50) / 100;
-  if (sp.has("r2")) p.take2 = num("r2", 10, 0, 50) / 100;
-  if (sp.has("eo")) p.eveOrd = num("eo", 1.2, 0, 5) / 100;
-  if (sp.has("aq")) p.acqOn = sp.get("aq") !== "0";
-  applyCfg(p);
-  document.querySelectorAll(".preset").forEach(b => b.classList.remove("active"));
+  const map = { dm:"dayMinChk", do:"dayOrd", dc:"dayChk", dt:"dayTake", dk:"dayKNew", ft:"feeTop", dp:"dishP", t1:"t1", t2:"t2", r1:"take1", r2:"take2", eo:"eveOrd" };
+  Object.entries(map).forEach(([k, id]) => { if (sp.has(k)) document.getElementById(id).value = Number(sp.get(k)); });
+  if (sp.has("kt")) document.getElementById("kitOn").checked = sp.get("kt") !== "0";
+  if (sp.has("aq")) document.getElementById("acqOn").checked = sp.get("aq") !== "0";
 }
 
 function syncUrl(cfg) {
-  if (!window.history || !window.history.replaceState) return;
-  const sp = new URLSearchParams();
-  sp.set("dm", cfg.dayMinChk);
-  sp.set("do", (cfg.dayOrd * 100).toFixed(1));
-  sp.set("dc", (cfg.dayChk * 100).toFixed(1));
-  sp.set("dk", cfg.dayKNew < 0.99 ? "0.9" : "1");
-  sp.set("ft", cfg.feeTop);
-  sp.set("dp", cfg.dishP);
-  sp.set("t1", cfg.t1);
-  sp.set("t2", Math.max(cfg.t2, cfg.t1 + 1));
-  sp.set("r1", Math.round(cfg.take1 * 100));
-  sp.set("r2", Math.round(cfg.take2 * 100));
-  sp.set("eo", (cfg.eveOrd * 100).toFixed(1));
-  sp.set("aq", cfg.acqOn ? "1" : "0");
-  try { window.history.replaceState(null, "", window.location.pathname + "?" + sp.toString()); } catch (_) {}
-}
-
-function copyShareLink() {
-  const cfg = readCfg();
-  syncUrl(cfg);
-  const url = window.location.href;
-  const btn = document.getElementById("btnShare");
-  const done = () => {
-    const old = btn.textContent;
-    btn.textContent = "Ссылка скопирована!";
-    btn.classList.add("btn-ok");
-    setTimeout(() => { btn.textContent = old; btn.classList.remove("btn-ok"); }, 1800);
-  };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url).then(done).catch(() => { prompt("Скопируйте ссылку:", url); });
-  } else {
-    prompt("Скопируйте ссылку:", url);
+  if (!isDirty()) {
+    try { if (window.location.search) window.history.replaceState(null, "", window.location.pathname); } catch (_) {}
+    return;
   }
+  const sp = new URLSearchParams();
+  sp.set("dm", cfg.dayMinChk); sp.set("do", (cfg.dayOrd*100).toFixed(1));
+  sp.set("dc", (cfg.dayChk*100).toFixed(1)); sp.set("dt", Math.round(cfg.dayTake*100));
+  sp.set("dk", Math.round(cfg.dayKNew*100)); sp.set("ft", cfg.feeTop);
+  sp.set("dp", cfg.dishP); sp.set("t1", cfg.t1); sp.set("t2", Math.max(cfg.t2, cfg.t1+1));
+  sp.set("r1", Math.round(cfg.take1*100)); sp.set("r2", Math.round(cfg.take2*100));
+  sp.set("eo", (cfg.eveOrd*100).toFixed(1));
+  sp.set("kt", cfg.kitOn ? "1" : "0"); sp.set("aq", cfg.acqOn ? "1" : "0");
+  try { window.history.replaceState(null, "", window.location.pathname + "?" + sp.toString()); } catch (_) {}
 }
 
 function render() {
   const cfg = readCfg();
-  document.getElementById("vDayOrd").textContent = fmtPct(cfg.dayOrd, 1, true);
-  document.getElementById("vDayChk").textContent = fmtPct(cfg.dayChk, 1, cfg.dayChk > 0);
-  document.getElementById("vDishP").textContent = fmtRub(cfg.dishP);
-  document.getElementById("vT1").textContent = fmtRub(cfg.t1);
-  document.getElementById("vT2").textContent = fmtRub(Math.max(cfg.t2, cfg.t1 + 1));
-  document.getElementById("vTake1").textContent = Math.round(cfg.take1 * 100) + "%";
-  document.getElementById("vTake2").textContent = Math.round(cfg.take2 * 100) + "%";
-  document.getElementById("lblTopFee").textContent = cfg.feeTop;
-  document.getElementById("vEveOrd").textContent = fmtPct(cfg.eveOrd, 1, true);
+  const r = calcDelivery(cfg);
+  document.getElementById("dirtyBadge").classList.toggle("show", isDirty());
   syncUrl(cfg);
 
-  const r = calcHybrid(cfg);
-  const r49 = calcHybrid({...cfg, feeTop: 49});
-  const r0 = calcHybrid({...cfg, feeTop: 0});
-  const rOpt = calcHybrid({...cfg, feeTop: 49, dayMinChk: 2000, t1: 3500, t2: 3769});
-  const rBase = calcHybrid(PRESETS.tz_49);
-  const rBase0 = calcHybrid(PRESETS.tz_0);
-  const rBaseT1 = calcHybrid({...PRESETS.tz_49, t1: 3500});
-  const rBase2k = calcHybrid({...PRESETS.tz_49, dayMinChk: 2000});
-  const rBaseOpt = calcHybrid(PRESETS.opt);
+  const topStr = cfg.feeTop === 49 ? "49" : "0";
+  document.getElementById("lblTopFee").textContent = topStr;
+  document.getElementById("lblTopFee2").textContent = topStr;
+  document.getElementById("vDayOrd").textContent = fmtPct(cfg.dayOrd, 1, true);
+  document.getElementById("vDayChk").textContent = fmtPct(cfg.dayChk, 1, true);
+  document.getElementById("vDayTake").textContent = Math.round(cfg.dayTake*100) + "%";
+  document.getElementById("vDayKNew").textContent = Math.round(cfg.dayKNew*100) + "%";
+  document.getElementById("vDishP").textContent = fmtRub(cfg.dishP);
+  document.getElementById("vT1").textContent = fmtRub(cfg.t1);
+  document.getElementById("vT2").textContent = fmtRub(Math.max(cfg.t2, cfg.t1+1));
+  document.getElementById("vTake1").textContent = Math.round(cfg.take1*100) + "%";
+  document.getElementById("vTake2").textContent = Math.round(cfg.take2*100) + "%";
+  document.getElementById("vEveOrd").textContent = fmtPct(cfg.eveOrd, 1, true);
 
+  document.getElementById("inCostTile").innerHTML =
+    `<span class="in-tag">Расходы на 1 новый заказ</span>` +
+    `<h4>${fmtRub2(r.fulfill)} не-товарных</h4>` +
+    `Перем. <b>275,21 ₽</b> (курьер 270,75 + СМС/уп. 4,46) + кухня <b>${fmtInt(r.kitCost)} ₽</b> + марк. <b>${fmtInt(r.acqCost)} ₽</b>.<br/>` +
+    `Маржа еды <b>71,74%</b> · услуги <b>80,67%</b> · <b>постоянные = 0 ₽</b>.`;
+
+  document.getElementById("calcStrip").innerHTML =
+    `<b>Проверка Гибрида на пальцах:</b> ` +
+    `День: <b>${fmtRub(r.dNp, true)}</b> + Шкала: <b>${fmtRub(r.eNp, true)}</b> = <b>${fmtRub(r.totNp, true)}/мес.</b> · ` +
+    `Без роста (с добором): День <b>${fmtRub(r.dNp0, true)}</b> + Шкала <b>${fmtRub(r.eNp0, true)}</b> = <b>${fmtRub(r.totNp0, true)}/мес.</b> · ` +
+    `Взвеш. вклад 1 нового заказа: <b>${fmtRub2(r.wContrib)}</b> до налога (<b>${fmtRub2(r.wContrib*0.78)}</b> чист.).`;
+
+  // Live absolute badges under EVERY control
+  const dNewG = r.dNewN / r.dFreq;
+  const eNewG = r.eNewN / r.eFreq;
+  document.getElementById("absMinChk").innerHTML = `Под скидкой <b>${fmtInt(r.dPaidElig)} зак.</b> · <b>≈${fmtInt(r.dEligGuests)} чел.</b> (${fmtPct(r.dPaidElig/r.ds.o,1,false)} окна)`;
+  document.getElementById("absDayOrd").innerHTML = `<b>+${fmtInt(r.dNewN)} зак.</b> (+${fmt1(r.dNewN/WEEKDAYS_MO)}/будн.) · ≈${fmtInt(dNewG)} чел. · ${fmtPct(r.dNewN/DB.meta.chan_ord,2,true)} канала`;
+  document.getElementById("absDayChk").innerHTML = `<b>${fmtRub2(r.dChkNb*cfg.dayChk,true)}</b> к 2 544 ₽ · еда ${fmtRub(r.dChkFood,true)}`;
+  document.getElementById("absDayTake").innerHTML = cfg.dayMinChk > 0 ? `<b>${fmtInt(r.dTopN)}</b> из ${fmtInt(r.dCand)} · +${fmtRub(r.dTopFood)}` : `0 из 0 (порог 0 ₽)`;
+  document.getElementById("absDayKNew").innerHTML = `Нов. чек: <b>${fmtRub(r.dNewNb)}</b> без дост.`;
+
+  document.getElementById("absT1").innerHTML = `Уже на 99 ₽: <b>${fmtInt(r.nMid)} зак.</b> (${fmtPct(r.nMid/r.es.e,1,false)} базы 199)`;
+  document.getElementById("absT2").innerHTML = `Уже на ${topStr} ₽: <b>${fmtInt(r.nTop)} зак.</b> (${fmtPct(r.nTop/r.es.e,1,false)} базы 199)`;
+  document.getElementById("absTake1").innerHTML = `Добирают <b>${fmtInt(r.eTop1 + r.eTop12)}</b> из ${fmtInt(r.c1 + r.c12)} канд. · +${fmtRub((r.eTop1+r.eTop12)*cfg.dishP)}`;
+  document.getElementById("absTake2").innerHTML = `Добирают <b>${fmtInt(r.eTop2)}</b> из ${fmtInt(r.c2)} канд. · +${fmtRub(r.eTop2*cfg.dishP)}`;
+  document.getElementById("absEveOrd").innerHTML =
+    `<b>+${fmtInt(r.eNewN)} зак./мес.</b> (+${fmt1(r.eNewN/DAYS_MO)}/дн.) · <b>≈${fmtInt(eNewG)} чел.</b> · ${fmtPct(r.eNewN/DB.meta.chan_ord,2,true)} всего канала · еда нов. <b>${fmtRub(r.eNewFood)}</b> (90% от 2 272 ₽)`;
+
+  // KPI cards
   document.getElementById("kpiNp0").textContent = fmtRub(r.totNp0, true);
   document.getElementById("kpiNp0Sub").textContent = `День ${fmtRub(r.dNp0, true)} · Шкала ${fmtRub(r.eNp0, true)}`;
-
   const npEl = document.getElementById("kpiNp");
   npEl.textContent = fmtRub(r.totNp, true);
   npEl.className = "kpi-val " + (r.totNp >= 0 ? "pos" : "neg");
   document.getElementById("kpiNpCard").className = "card kpi " + (r.totNp >= 0 ? "k-green" : "k-red");
-  document.getElementById("kpiNpSub").innerHTML = `Δ выручки: <b>${fmtRub(r.totDrev, true)}/мес.</b><br/>Прибыль канала: <b>${fmtMln(DB.meta.chan_pnl + r.totNp)}/мес.</b>`;
+  document.getElementById("kpiNpSub").innerHTML = `Δ выручки: <b>${fmtRub(r.totDrev, true)}/мес.</b> · P&amp;L: <b>${fmtMln(DB.meta.chan_pnl + r.totNp)}</b>`;
 
-  document.getElementById("kpiBeOrd").textContent = r.beHybOrdW >= 0 ? `${fmtInt(r.beHybOrdW)} шт.` : "Нет";
-  document.getElementById("kpiBeOrdSub").textContent = r.beHybOrdW >= 0 ? `${fmtPct(r.beHybOrdW / DB.meta.chan_ord, 2, true)} к каналу · 0% чека: ${fmtInt(r.beHybOrdNo)} шт.` : "Отриц. маржа заказа";
+  const hBeG = r.hBeOrd >= 0 ? r.hBeOrd / r.chanFreq : 0;
+  document.getElementById("kpiBeOrd").textContent = r.hBeOrd >= 0 ? `${fmtInt(r.hBeOrd)} зак.` : "Нет";
+  document.getElementById("kpiBeOrdSub").textContent = r.hBeOrd >= 0
+    ? `${fmtPct(r.hBeOrd/DB.meta.chan_ord, 2, true)} канала · ≈${fmtInt(hBeG)} чел. · без чека: ${fmtInt(r.hBeOrdNoChk)}`
+    : "Отрицательный вклад";
   document.getElementById("kpiWin49").textContent = fmtRub(r.win49, true);
 
   const vb = document.getElementById("verdictBar");
   const scaleName = cfg.feeTop === 49 ? "199–99–49 ₽" : "199–99–0 ₽";
   if (r.totNp >= 0) {
     vb.className = "verdict ok";
-    vb.innerHTML = `<b>Управленческое резюме: при выбранном сценарии (${scaleName}) проект ОКУПАЕТСЯ (${fmtRub(r.totNp, true)}/мес. чистой прибыли).</b> Для выхода в ноль требуется <b>${fmtInt(r.beHybOrdW)} новых заказов/мес.</b> (${fmtPct(r.beHybOrdW / DB.meta.chan_ord, 2, true)} к каналу). Верхняя ступень 49 ₽ сохраняет <b>${fmtRub(r.win49, true)}/мес.</b> относительно 0 ₽.`;
+    vb.innerHTML = `<b>Итог по Сценарию 2 (${scaleName}): Гибрид ОКУПАЕТСЯ (+${fmtRub(r.totNp).replace("+","")}/мес. чистой прибыли).</b> Порог окупаемости: <b>${fmtInt(r.hBeOrd)} новых заказов/мес.</b> (${fmtPct(r.hBeOrd/DB.meta.chan_ord, 2, true)} канала). Верхняя ступень 49 ₽ сохраняет <b>${fmtRub(r.win49, true)}/мес.</b> относительно 0 ₽.`;
   } else {
     vb.className = "verdict bad";
-    vb.innerHTML = `<b>Управленческое резюме: при выбранном сценарии (${scaleName}) проект УБЫТОЧЕН (${fmtRub(r.totNp, true)}/мес. чистой прибыли).</b> Для выхода в ноль необходимо <b>${fmtInt(r.beHybOrdW)} новых заказов/мес.</b> (в плане ${fmtInt(r.ds.o * cfg.dayOrd + r.es.e * cfg.eveOrd)} шт.). Порог 2 000 ₽ днём и пара 3 500 / 3 769 ₽ выводят проект в прибыль.`;
+    vb.innerHTML = `<b>Итог по Сценарию 2 (${scaleName}): Гибрид УБЫТОЧЕН (${fmtRub(r.totNp, true)}/мес. чистой прибыли).</b> Для выхода в ноль нужно <b>${fmtInt(r.hBeOrd)} новых заказов/мес.</b> (в плане ${fmtInt(r.dNewN + r.eNewN)} шт.). Введение порога 2 000 ₽ днём и сдвиг T1 до 3 500 ₽ выводят модель в прибыль.`;
   }
 
+  // Table 2: Economics
   document.getElementById("ecoBody").innerHTML = `
-    <tr><td>Заказы в базе (всего), шт.</td><td>${fmtInt(r.ds.o)}</td><td>${fmtInt(r.es.o)}</td><td><b>${fmtInt(DB.meta.chan_ord)}</b></td></tr>
-    <tr><td>Под акцией (осн. база), шт.</td><td>${fmtInt(r.dPaidElig)}</td><td>${fmtInt(r.es.e)}</td><td>${fmtInt(r.dPaidElig + r.es.e)}</td></tr>
-    <tr><td>Скидка на текущих чеках, ₽</td><td class="neg">${fmtRub(-r.dDisc0, true)}</td><td class="neg">${fmtRub(-r.eDiscBase, true)}</td><td class="neg">${fmtRub(-r.dDisc0 - r.eDiscBase, true)}</td></tr>
-    <tr><td>Добирают 1 блюдо (${cfg.dishP} ₽), шт.</td><td>${fmtInt(r.dTopN)}</td><td>${fmtInt(r.eTopN)}</td><td>${fmtInt(r.dTopN + r.eTopN)}</td></tr>
-    <tr class="hl"><td>Δ чист. приб. без роста, ₽</td><td class="neg">${fmtRub(r.dNp0, true)}</td><td class="neg">${fmtRub(r.eNp0, true)}</td><td class="neg">${fmtRub(r.totNp0, true)}</td></tr>
-    <tr><td>Δ выручки при выбр. сц., ₽</td><td>${fmtRub(r.dDrev, true)}</td><td>${fmtRub(r.eDrev, true)}</td><td>${fmtRub(r.totDrev, true)}</td></tr>
+    <tr><td>Заказы в базе (под акцией)</td><td>${fmtInt(r.dPaidElig)} шт.</td><td>${fmtInt(r.es.e)} шт.</td><td><b>${fmtInt(r.dPaidElig + r.es.e)} шт.</b></td></tr>
+    <tr><td>Уник. гости под акцией*</td><td>≈${fmtInt(r.dEligGuests)} чел.</td><td>≈${fmtInt(GM.g_eve_199)} чел.</td><td>36 223 (весь канал)</td></tr>
+    <tr><td>Добирают 1 блюдо (${fmtRub(cfg.dishP)})</td><td>${fmtInt(r.dTopN)} шт.</td><td>${fmtInt(r.eTopN)} шт.</td><td><b>${fmtInt(r.dTopN + r.eTopN)} шт.</b></td></tr>
+    <tr><td>Скидка на текущих чеках</td><td class="neg">${fmtRub(-r.dDisc0, true)}</td><td class="neg">${fmtRub(-r.eDiscBase, true)}</td><td class="neg">${fmtRub(-r.dDisc0 - r.eDiscBase, true)}</td></tr>
+    <tr class="sub-row"><td>Δ чистой приб. без роста</td><td class="${r.dNp0>=0?'pos':'neg'}">${fmtRub(r.dNp0, true)}</td><td class="${r.eNp0>=0?'pos':'neg'}">${fmtRub(r.eNp0, true)}</td><td class="${r.totNp0>=0?'pos':'neg'}">${fmtRub(r.totNp0, true)}</td></tr>
+    <tr><td>Новые заказы (план)</td><td>+${fmtInt(r.dNewN)} (${fmtPct(cfg.dayOrd,1,true)})</td><td>+${fmtInt(r.eNewN)} (${fmtPct(cfg.eveOrd,1,true)})</td><td><b>+${fmtInt(r.dNewN + r.eNewN)} (${fmtPct((r.dNewN+r.eNewN)/DB.meta.chan_ord,2,true)})</b></td></tr>
+    <tr><td>Δ выручки / Δ платы дост.</td><td>${fmtRub(r.dDrev, true)}</td><td>${fmtRub(r.eDrev, true)}</td><td>${fmtRub(r.totDrev, true)}</td></tr>
     <tr><td>Δ платы за доставку, ₽</td><td>${fmtRub(r.dFeeD, true)}</td><td>${fmtRub(r.eFeeD, true)}</td><td>${fmtRub(r.totFeeDelta, true)}</td></tr>
-    <tr class="hl"><td>Δ чист. приб. при выбр. сц., ₽</td><td class="${r.dNp>=0?'pos':'neg'}">${fmtRub(r.dNp, true)}</td><td class="${r.eNp>=0?'pos':'neg'}">${fmtRub(r.eNp, true)}</td><td class="${r.totNp>=0?'pos':'neg'}">${fmtRub(r.totNp, true)}</td></tr>
+    <tr class="tot-row"><td>Δ чистой прибыли при выбр. парам.</td><td class="${r.dNp>=0?'pos':'neg'}">${fmtRub(r.dNp, true)}</td><td class="${r.eNp>=0?'pos':'neg'}">${fmtRub(r.eNp, true)}</td><td class="${r.totNp>=0?'pos':'neg'}">${fmtRub(r.totNp, true)}</td></tr>
   `;
 
+  // Table 3: Break-even
   document.getElementById("beBody").innerHTML = `
-    <tr class="hl"><td>Доборов ${cfg.dishP} ₽ (0 нов.), шт.</td><td>—</td><td>${r.beEveTop >= 0 ? fmtInt(r.beEveTop) + ' (' + fmtPct(r.beEveTopPct, 0, false) + ')' : 'Нет'}</td><td><b>${fmtInt(r.beHybTopEq)} шт.</b></td></tr>
-    <tr><td>Рост чека еды (0 нов.), ₽</td><td>${fmtRub2(r.beDayChkRub, true)}</td><td>${fmtRub2(r.beEveChkRub, true)}</td><td><b>${fmtRub2(r.beHybChkRub, true)}</b></td></tr>
-    <tr class="hl"><td>Нов. заказы (с ростом чека)</td><td>${fmtInt(r.beDayOrdW)} шт.</td><td>${fmtInt(r.beEveOrd)} шт.</td><td><b>${fmtInt(r.beHybOrdW)} шт.</b></td></tr>
-    <tr><td>Нов. заказы (0% фон. чека)</td><td>${fmtInt(r.beDayOrdNo)} шт.</td><td>${fmtInt(r.beEveOrd)} шт.</td><td>${fmtInt(r.beHybOrdNo)} шт.</td></tr>
-    <tr><td>В % к окну / всему каналу</td><td>${fmtPct(r.beDayOrdW/r.ds.o,2,true)}</td><td>${fmtPct(r.beEveOrd/r.es.e,2,true)}</td><td>${fmtPct(r.beHybOrdW/DB.meta.chan_ord,2,true)}</td></tr>
+    <tr class="tot-row"><td>Новых заказов до 0 ₽, шт.</td><td>${fmtInt(r.s1BeOrd)}</td><td>${fmtInt(r.eBeOrd)}</td><td><b>${fmtInt(r.hBeOrd)} шт.</b></td></tr>
+    <tr><td>↳ в % к своей выборке / каналу</td><td>${fmtPct(r.s1BeOrd/r.ds.o,2,true)}</td><td>${fmtPct(r.eBeOrd/r.es.e,2,true)}</td><td><b>${fmtPct(r.hBeOrd/DB.meta.chan_ord,2,true)} канала</b></td></tr>
+    <tr><td>↳ ≈ уникальных гостей, чел.</td><td>≈${fmtInt(r.s1BeOrd/r.dFreq)}</td><td>≈${fmtInt(r.eBeOrd/r.eFreq)}</td><td><b>≈${fmtInt(hBeG)} чел.</b></td></tr>
+    <tr class="sub-row"><td>Экв. доборов ${fmtRub(cfg.dishP)} (0 новых)</td><td>—</td><td>—</td><td><b>${fmtInt(r.hBeTopEq)} шт.</b></td></tr>
+    <tr><td>Рост чека еды (0 новых), ₽</td><td>${fmtRub2(r.s1BeChkRub,true)}</td><td>${fmtRub2(-r.eEbt0/(r.es.e*K_FOOD),true)}</td><td><b>${fmtRub2(r.hBeChkRub,true)}</b></td></tr>
+    <tr><td>Если без ФОТ кухни (0 ₽)</td><td colspan="3" style="text-align:center;">Прибыль Гибрида: <b>${fmtRub(calcDelivery({...cfg, kitOn:false}).totNp, true)}/мес.</b> (+${fmtRub(calcDelivery({...cfg, kitOn:false}).totNp - r.totNp)})</td></tr>
   `;
 
-  const cmpRows = [
-    ["1. Основная шкала 199–99–49 ₽ (текущие пороги)", r49, cfg.feeTop === 49 ? "active-row" : ""],
-    ["2. Опция шкалы 199–99–0 ₽ (текущие пороги)", r0, cfg.feeTop === 0 ? "active-row" : ""],
-    ["3. Оптимизация порогов (2 000 ₽ днём + 3 500/3 769 ₽, 49 ₽)", rOpt, "rec"],
-  ];
-  document.getElementById("cmpBody").innerHTML = cmpRows.map(([name, res, cls]) => `
-    <tr class="${cls}">
-      <td><b>${name}</b></td>
-      <td>${fmtRub(res.totDrev, true)}</td>
-      <td>${fmtRub(res.totFeeDelta, true)}</td>
-      <td class="neg">${fmtRub(res.totNp0, true)}</td>
-      <td class="${res.totNp >= 0 ? 'pos' : 'neg'}">${fmtRub(res.totNp, true)}</td>
-      <td><b>${fmtInt(res.beHybOrdW)} шт.</b></td>
-      <td>${fmtInt(res.beHybTopEq)} шт.</td>
-      <td>${res.totNp >= 0 ? '<span class="pill pill-ok">Окупается</span>' : '<span class="pill pill-bad">Убыточен</span>'}</td>
-    </tr>
-  `).join("");
-
-  document.getElementById("propGrid").innerHTML = `
-    <div class="prop-card">
-      <b>1. Поднять T1: 3 100 → 3 500 ₽ (оставить 3 769 ₽)</b>
-      Разрыв 669 ₽ (&gt; 1 блюда) мешает добираться до верхней ступени. На 3 500 / 3 769 ₽ шаг ровно 1 блюдо (269 ₽), охват 49 ₽ сохраняется (10,05% гостей).
-      <div><span class="eff">${fmtRub(rBaseT1.totNp0 - rBase.totNp0, true)} / мес. чистой прибыли</span></div>
+  // Section 4: Plain language
+  document.getElementById("assumpGrid").innerHTML = `
+    <div class="assump-box warn">
+      <span class="assump-tag">1. Почему днём рост чека = 0,0%</span>
+      <h4>Нужен порог, чтобы докладывали</h4>
+      При скидке 50% «на любой заказ» гостю не нужно ничего добавлять. Реальный добор возникает только от порога (например, <b>2 000 ₽</b>) и подсказки в корзине.
     </div>
-    <div class="prop-card">
-      <b>2. Ввести порог 2 000 ₽ для дневной скидки 50% (Пн–Чт)</b>
-      Исключает убыточную субсидию малых обеденных заказов и формирует реальный стимул добора в зоне 1 731–1 999 ₽.
-      <div><span class="eff">${fmtRub(rBase2k.totNp0 - rBase.totNp0, true)} / мес. чистой прибыли</span></div>
+    <div class="assump-box">
+      <span class="assump-tag">2. Отклик добора 18% и 10%</span>
+      <h4>Разная выгода на двух ступенях</h4>
+      На <b>199 → 99 ₽</b> экономия 100 ₽ (37% цены блюда 269 ₽) → реалистично <b>18%</b> (<b>${fmtInt(r.eTop1+r.eTop12)} из ${fmtInt(r.c1+r.c12)} чеков</b>). На <b>99 → ${topStr} ₽</b> выгода вдвое меньше и нет слова «Бесплатно» → <b>10%</b> (<b>${fmtInt(r.eTop2)} из ${fmtInt(r.c2)}</b>).
     </div>
-    <div class="prop-card">
-      <b>3. Совместный эффект оптимизации порогов (1 + 2 + виджет)</b>
-      В рамках того же графика ТЗ выводит проект в положительную зону (<b>${fmtRub(rBaseOpt.totNp, true)}/мес.</b> на обоснованных допущениях).
-      <div><span class="eff">${fmtRub(rBaseOpt.totNp - rBase.totNp, true)} / мес. к базовым порогам</span></div>
-    </div>
-    <div class="prop-card warn">
-      <b>4. Контроль предзаказов (1 939 зак./мес. в Пн–Чт 10–17)</b>
-      Тарифицируйте предзаказы с доставкой на вечерний пик (18+) по времени доставки, а не оформления. Экономия 49 ₽ vs 0 ₽ на базовых порогах:
-      <div><span class="eff">49 ₽ vs 0 ₽: ${fmtRub(rBase.totNp0 - rBase0.totNp0, true)} / мес.</span></div>
+    <div class="assump-box ok">
+      <span class="assump-tag">3. Почему +2,5% днём и +1,2% на шкале</span>
+      <h4>По переходу тарифа 01.06.2026</h4>
+      Когда доставка выросла 149 → 199 ₽, заказы просели на −5,5%. Днём −100 ₽ возвращает ~<b>+2,5% (+${fmtInt(r.dNewN)} шт.)</b>. На шкале у <b>83,6% чеков</b> тариф остаётся 199 ₽ → рост около <b>+1,2% (+${fmtInt(r.eNewN)} шт.)</b>. Постоянные расходы сети = <b>0 ₽</b>.
     </div>
   `;
 }
 
-document.querySelectorAll(".preset").forEach(btn => btn.addEventListener("click", () => applyPreset(btn.dataset.preset)));
-["dayMinChk","dayOrd","dayChk","dayKNew90","feeTop","dishP","t1","t2","take1","take2","eveOrd","acqOn"].forEach(id => {
+document.getElementById("dayMinChk").addEventListener("change", render);
+document.getElementById("feeTop").addEventListener("change", render);
+document.getElementById("kitOn").addEventListener("change", render);
+document.getElementById("acqOn").addEventListener("change", render);
+SLIDER_IDS.forEach(id => {
   const el = document.getElementById(id);
-  el.addEventListener("input", () => { document.querySelectorAll(".preset").forEach(b => b.classList.remove("active")); render(); });
-  el.addEventListener("change", () => { document.querySelectorAll(".preset").forEach(b => b.classList.remove("active")); render(); });
+  el.addEventListener("input", render);
+  el.addEventListener("change", render);
+  el.addEventListener("dblclick", () => { el.value = DEFAULTS[id]; render(); });
+});
+document.getElementById("btnResetTop").addEventListener("click", function() { applyDefaults(this); });
+document.getElementById("btnResetSec").addEventListener("click", function() { applyDefaults(this); });
+document.getElementById("btnCopy").addEventListener("click", async () => {
+  const btn = document.getElementById("btnCopy");
+  try { await navigator.clipboard.writeText(window.location.href); }
+  catch (_) { const ta = document.createElement("textarea"); ta.value = window.location.href; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); }
+  const old = btn.textContent; btn.textContent = "Скопировано ✓"; btn.classList.add("btn-ok");
+  setTimeout(() => { btn.textContent = old; btn.classList.remove("btn-ok"); }, 1800);
 });
 loadFromUrl();
 render();
