@@ -249,7 +249,7 @@
         <span class="in-tag">Весь канал доставки</span>
         <h4>47 032 зак. / 36 223 гостя в мес.</h4>
         Факт <b>fuji_new</b> (июнь–нояб. 2026, 282 194 зак.).<br/>
-        Ср. чек с дост.: <b>2 644,27 ₽</b> · без дост.: <b>2 440,31 ₽</b> · чистая еда: <b>2 312,71 ₽</b>. Прибыль P&amp;L: <b>14,75 млн ₽/мес.</b>
+        Ср. чек с дост.: <b>2 644,27 ₽</b> · без дост.: <b>2 440,31 ₽</b> · чистая еда: <b>2 312,71 ₽</b>.
       </div>
       <div class="in-box t-blue" id="inSampleTile">
         <span class="in-tag">Выборка Сценария 1</span>
@@ -715,7 +715,7 @@ function render() {
   npEl.textContent = fmtRub(r.dNp, true);
   npEl.className = "kpi-val " + (r.dNp >= 0 ? "pos" : "neg");
   document.getElementById("kpiNpCard").className = "card kpi " + (r.dNp >= 0 ? "k-green" : "k-red");
-  document.getElementById("kpiNpSub").innerHTML = `Δ выручки: <b>${fmtRub(r.dDrev, true)}/мес.</b> · P&amp;L: <b>${fmtMln(DB.meta.chan_pnl + r.dNp)}</b>`;
+  document.getElementById("kpiNpSub").innerHTML = `Δ выручки (доп. продажи − скидка): <b>${fmtRub(r.dDrev, true)}/мес.</b>`;
 
   const beGuests = r.s1BeOrd >= 0 ? r.s1BeOrd / r.dFreq : 0;
   document.getElementById("kpiBeOrd").textContent = r.s1BeOrd >= 0 ? `${fmtInt(r.s1BeOrd)} зак.` : "Нет";
@@ -743,7 +743,7 @@ function render() {
     <tr><td>Новые заказы (план)</td><td>+${fmtInt(r.dNewN)} шт.</td><td>${fmtPct(cfg.dayOrd, 1, true)} выборки · ${fmtPct(r.dNewN/DB.meta.chan_ord, 2, true)} канала · ≈${fmtInt(dNewGuests)} чел.</td></tr>
     <tr><td>Вклад 1 нового заказа (до налога)</td><td>${fmtRub2(r.dNewContrib)}</td><td>после расхода ${fmtRub2(r.fulfill)} (пост. = 0 ₽)</td></tr>
     <tr><td>Δ общей выручки / Δ платы доставки</td><td>${fmtRub(r.dDrev, true)}</td><td>в т.ч. доставка ${fmtRub(r.dFeeD, true)}</td></tr>
-    <tr class="tot-row"><td>Δ чистой прибыли при выбранных параметрах</td><td class="${r.dNp>=0?'pos':'neg'}">${fmtRub(r.dNp, true)}</td><td>прибыль канала: ${fmtMln(DB.meta.chan_pnl + r.dNp)}/мес.</td></tr>
+    <tr class="tot-row"><td>Δ чистой прибыли при выбранных параметрах</td><td class="${r.dNp>=0?'pos':'neg'}">${fmtRub(r.dNp, true)}</td><td>чистый эффект акции после налога 22%</td></tr>
   `;
 
   // Table 3: Break-even
