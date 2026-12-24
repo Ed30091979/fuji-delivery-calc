@@ -292,6 +292,204 @@
   tbody tr:not(.total-row):hover th.dow {
     background: #dceae7;
   }
+  /* Vertical weeks × weekdays visuals */
+  .weeks-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 12px 0 6px;
+    padding: 5px 9px;
+    background: #f3f8f7;
+    border: 1px solid var(--border);
+    border-left: 3.5px solid var(--dark);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--dark);
+  }
+  .weeks-section-title span.meta {
+    font-weight: 600;
+    font-size: 10.4px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .weeks-dual {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: start;
+  }
+  table.wk-tbl {
+    table-layout: fixed;
+    font-size: 10px;
+    line-height: 1.2;
+  }
+  table.wk-tbl th, table.wk-tbl td {
+    padding: 2.1px 3px;
+  }
+  table.wk-tbl thead th {
+    background: var(--head-bg);
+    color: var(--head-ink);
+    font-size: 9.5px;
+    font-weight: 700;
+    text-align: center;
+    border-bottom: 1.5px solid var(--primary);
+    padding: 2.5px 2px;
+  }
+  table.wk-tbl thead th.wk-grp {
+    background: var(--primary);
+    color: #fff;
+    font-size: 10.2px;
+    text-align: left;
+    padding: 2.5px 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+  }
+  table.wk-tbl thead th.wk-grp-alt { background: var(--dark); }
+  table.wk-tbl thead th.wk-tot-th {
+    background: var(--ytd-bg);
+    color: var(--dark);
+    border-left: 1.5px solid var(--border-strong);
+    width: 56px;
+  }
+  table.wk-tbl thead th.wk-num-th { width: 34px; }
+  table.wk-tbl thead th.wk-dt-th { width: 66px; }
+  table.wk-tbl thead th.wk-mon-th { width: 52px; }
+  table.wk-tbl thead th.wk-bar-th { width: 120px; }
+  table.wk-tbl tbody td.wk-num {
+    text-align: center;
+    font-weight: 700;
+    color: var(--dark);
+    background: #f8fbfb;
+    border-right: 1px solid var(--border-strong);
+  }
+  table.wk-tbl tbody td.wk-dt {
+    text-align: center;
+    color: var(--muted);
+    font-size: 9.2px;
+  }
+  table.wk-tbl tbody td.wk-mon {
+    text-align: center;
+    color: var(--muted);
+    font-size: 9.3px;
+    border-right: 1px solid var(--border-strong);
+  }
+  table.wk-tbl tbody td.wk-tot {
+    position: relative;
+    background: var(--month-bg);
+    font-weight: 700;
+    color: var(--dark);
+    border-left: 1.5px solid var(--border-strong);
+    padding-bottom: 4px;
+  }
+  .wk-inline-bar {
+    position: absolute;
+    left: 2px;
+    bottom: 1px;
+    height: 2px;
+    background: #479986;
+    border-radius: 1px;
+    opacity: 0.85;
+  }
+  table.wk-tbl tbody td.wk-bar-cell {
+    text-align: left;
+    vertical-align: middle;
+    padding: 2px 5px;
+    background: #fbfdfd;
+  }
+  .wbar-track {
+    width: 100%;
+    height: 9px;
+    background: #eaf1ef;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .wbar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #62b19e 0%, #245d56 100%);
+    border-radius: 2px;
+  }
+  table.wk-tbl tbody tr.wk-subtot td {
+    background: var(--total-bg);
+    font-weight: 700;
+    color: var(--dark);
+    border-top: 1.5px solid var(--primary);
+    border-bottom: 0;
+  }
+  table.wk-tbl tbody tr.wk-subtot td.wk-tot {
+    background: var(--ytd-bg);
+    padding-bottom: 2.5px;
+  }
+  table.wk-tbl tbody tr.wk-avg td {
+    background: #f5f9f8;
+    font-weight: 600;
+    color: var(--head-ink);
+    border-top: 1px solid var(--border-strong);
+    border-bottom: 0;
+  }
+  table.wk-tbl tbody tr.wk-avg td.wk-tot {
+    background: var(--ytd-bg);
+    font-weight: 700;
+    padding-bottom: 2.5px;
+  }
+  table.wk-tbl-full {
+    font-size: 10.6px;
+    table-layout: auto;
+  }
+  table.wk-tbl-full th, table.wk-tbl-full td {
+    padding: 2.8px 5px;
+  }
+  table.wk-tbl-full tbody td.wk-dt, table.wk-tbl-full tbody td.wk-mon { font-size: 10px; }
+  .wk-summary-bar {
+    margin-top: 7px;
+    border: 1px solid var(--border-strong);
+    overflow-x: auto;
+  }
+  table.wk-sum-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 10.4px;
+    font-variant-numeric: tabular-nums;
+  }
+  table.wk-sum-tbl th, table.wk-sum-tbl td {
+    padding: 3.5px 5px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+    white-space: nowrap;
+  }
+  table.wk-sum-tbl th:last-child, table.wk-sum-tbl td:last-child { border-right: 0; }
+  table.wk-sum-tbl thead th {
+    background: var(--dark);
+    color: #fff;
+    text-align: center;
+    font-size: 9.8px;
+    font-weight: 700;
+  }
+  table.wk-sum-tbl thead th.lbl-s { text-align: left; width: 155px; padding-left: 7px; }
+  table.wk-sum-tbl thead th.tot-s { background: #0e2e2a; width: 92px; }
+  table.wk-sum-tbl tbody th {
+    text-align: left;
+    font-weight: 700;
+    color: var(--dark);
+    background: #eef4f3;
+    padding-left: 7px;
+    border-right: 1px solid var(--border-strong);
+  }
+  table.wk-sum-tbl tbody td.tot-s {
+    background: var(--ytd-bg);
+    font-weight: 700;
+    color: var(--dark);
+    border-left: 1.5px solid var(--primary);
+  }
+  table.wk-sum-tbl tbody tr:first-child td { font-weight: 700; color: var(--dark); }
+  table.wk-sum-tbl tbody tr:last-child td, table.wk-sum-tbl tbody tr:last-child th {
+    border-bottom: 0;
+    background: #f6faf9;
+    font-weight: 600;
+  }
+  table.wk-sum-tbl tbody tr:last-child td.tot-s { background: var(--ytd-bg); font-weight: 700; }
   /* Wide ribbon view */
   table.ribbon {
     table-layout: auto;
@@ -346,6 +544,7 @@
   }
   @media (max-width: 1120px) {
     .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .weeks-dual { grid-template-columns: 1fr; }
     table { table-layout: auto; }
   }
   @media (max-width: 680px) {
@@ -387,8 +586,20 @@
     .kpi-sub { font-size: 7px; margin-top: 1px; }
     .legend-bar { font-size: 7.4px; margin-bottom: 3px; }
     .ramp-box { width: 58px; height: 6px; }
-    #view-quarters { display: block !important; }
+    #view-quarters { display: none !important; }
+    #view-weeks-compact { display: none !important; }
+    #view-weeks { display: none !important; }
     #view-ribbon, #view-monthly { display: none !important; }
+    body[data-view="both"] #view-quarters { display: block !important; }
+    body[data-view="both"] #view-weeks-compact {
+      display: block !important;
+      break-before: page;
+      page-break-before: always;
+    }
+    body[data-view="quarters"] #view-quarters { display: block !important; }
+    body[data-view="weeks"] #view-weeks { display: block !important; }
+    body[data-view="ribbon"] #view-ribbon { display: block !important; }
+    body[data-view="monthly"] #view-monthly { display: block !important; }
     .quarter-grid { gap: 4px; }
     .q-block { break-inside: avoid; page-break-inside: avoid; }
     .q-title { padding: 1.5px 5px; font-size: 7.8px; }
@@ -400,11 +611,39 @@
     thead tr.m-row th.ytd-th { width: 42px !important; }
     thead tr.w-row th { font-size: 7px !important; padding: 1.2px 1px !important; }
     thead tr.w-row th.m-tot-th { width: 37px !important; }
+    /* Print tuning for vertical weeks dual view (page 2) */
+    .weeks-section-title { margin: 0 0 4px; padding: 3px 6px; font-size: 9px; }
+    .weeks-section-title span.meta { font-size: 7.6px; }
+    .weeks-dual {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+    }
+    table.wk-tbl { font-size: 7.5px !important; line-height: 1.16 !important; }
+    table.wk-tbl th, table.wk-tbl td { padding: 2.3px 2px !important; }
+    table.wk-tbl thead th { font-size: 7.3px !important; padding: 2.4px 2px !important; }
+    table.wk-tbl thead th.wk-grp { font-size: 8px !important; padding: 2.4px 5px !important; }
+    table.wk-tbl thead th.wk-num-th { width: 26px !important; }
+    table.wk-tbl thead th.wk-dt-th { width: 52px !important; }
+    table.wk-tbl thead th.wk-tot-th { width: 42px !important; }
+    table.wk-tbl tbody td.wk-dt { font-size: 6.8px !important; }
+    table.wk-tbl tbody td.wk-tot { padding-bottom: 3.5px !important; }
+    .wk-inline-bar { height: 1.8px !important; }
+    .wk-summary-bar { margin-top: 5px; overflow: visible !important; }
+    table.wk-sum-tbl { font-size: 8px !important; }
+    table.wk-sum-tbl th, table.wk-sum-tbl td { padding: 3px 4px !important; }
+    table.wk-sum-tbl thead th.lbl-s { width: 132px !important; }
+    table.wk-sum-tbl thead th.tot-s { width: 68px !important; }
+    /* Print tuning for single full-width weeks tab */
+    table.wk-tbl-full { font-size: 7px !important; line-height: 1.08 !important; }
+    table.wk-tbl-full th, table.wk-tbl-full td { padding: 1px 3px !important; }
+    table.wk-tbl-full thead th.wk-bar-th { width: 120px !important; }
+    .wbar-track { height: 6px !important; }
     footer { margin-top: 4px; padding-top: 3px; font-size: 7.2px; }
   }
 </style>
 </head>
-<body>
+<body data-view="both">
 <main>
   <header class="top-row">
     <div>
@@ -423,7 +662,9 @@
         <button type="button" class="seg-btn" data-unit="ths">тыс. ₽</button>
       </div>
       <div class="seg-wrap" role="group" aria-label="Вид">
-        <button type="button" class="seg-btn active" data-view="quarters">По кварталам</button>
+        <button type="button" class="seg-btn active" data-view="both">Всё вместе</button>
+        <button type="button" class="seg-btn" data-view="quarters">По кварталам</button>
+        <button type="button" class="seg-btn" data-view="weeks">Недели × Пн–Вс</button>
         <button type="button" class="seg-btn" data-view="ribbon">Лента Янв–Дек</button>
         <button type="button" class="seg-btn" data-view="monthly">По месяцам</button>
       </div>
@@ -448,6 +689,22 @@
     <div class="quarter-grid" id="quarters-root"></div>
   </section>
 
+  <section id="view-weeks-compact" class="view-panel active">
+    <div class="weeks-section-title">
+      <span>Календарные недели ISO (строки Н01–Н52*) × Дни недели (столбцы Пн–Вс) + Тотал по строкам</span>
+      <span class="meta" id="weeks-compact-meta">сквозные недели без разрыва на границе месяцев</span>
+    </div>
+    <div class="weeks-dual" id="weeks-compact-root"></div>
+    <div class="wk-summary-bar" id="weeks-summary-root"></div>
+  </section>
+
+  <section id="view-weeks" class="view-panel">
+    <div class="q-block">
+      <div class="q-title"><span>Календарные недели ISO (Н01–Н52*) × Дни недели (Пн–Вс) + Тотал и шкала недели</span><span class="q-meta" id="weeks-full-meta"></span></div>
+      <div class="tbl" id="weeks-full-root"></div>
+    </div>
+  </section>
+
   <section id="view-ribbon" class="view-panel">
     <div class="q-block">
       <div class="q-title"><span>Полная лента · Январь — Декабрь* 2026 (календарные недели ISO + месячные итоги)</span><span class="q-meta">прокрутка по горизонтали</span></div>
@@ -464,7 +721,7 @@
 
   <footer>
     <div><span>PostgreSQL <code>fuji_new</code> · <code>public.orders</code> · <code>dish_discount_sum_int</code> (дедупликация <code>DISTINCT ON</code>) · обновлено 24.12.2026</span></div>
-    <span>* Неделя Н52 и Декабрь закрыты по среду 23.12.2026 (23 дня). При печати сохраняется один альбомный лист A4.</span>
+    <span>* Неделя Н52 и Декабрь закрыты по среду 23.12.2026 (23 дня). Печать: в режиме «Всё вместе» — 2 альбомных листа A4 (кварталы + недели), отдельно — по 1 листу.</span>
   </footer>
 </main>
 
@@ -488,22 +745,31 @@
     sakura: 'Только Сакура',
   };
 
-  const state = { contour: 'total', unit: 'mln', view: 'quarters' };
+  const state = { contour: 'total', unit: 'mln', view: 'both' };
 
   // Pre-index structure
   const monthWeeks = {};
   const cellMap = new Map();
+  const weekCellMap = new Map();
+  const weekDates = new Map();
+  const weekMonths = new Map();
   const segDates = new Map();
   for (let m = 1; m <= 12; m++) monthWeeks[m] = [];
   for (const row of DATA) {
     const [day, m, w, d] = row;
     cellMap.set(m + '-' + w + '-' + d, row);
+    weekCellMap.set(w + '-' + d, row);
     if (!monthWeeks[m].includes(w)) monthWeeks[m].push(w);
     const sk = m + '-' + w;
     if (!segDates.has(sk)) segDates.set(sk, []);
     segDates.get(sk).push(day);
+    if (!weekDates.has(w)) weekDates.set(w, []);
+    weekDates.get(w).push(day);
+    if (!weekMonths.has(w)) weekMonths.set(w, []);
+    if (!weekMonths.get(w).includes(m)) weekMonths.get(w).push(m);
   }
   for (let m = 1; m <= 12; m++) monthWeeks[m].sort((a, b) => a - b);
+  const ALL_WEEKS = Array.from(weekDates.keys()).sort((a, b) => a - b);
 
   function valOf(row) {
     if (state.contour === 'fuji') return row[5];
@@ -797,13 +1063,190 @@
       '<table class="monthly-sum"><thead><tr class="m-row">' + head + '</tr></thead><tbody>' + body + '</tbody></table>';
   }
 
+  function fmtWeekRange(w) {
+    const arr = weekDates.get(w) || [];
+    if (!arr.length) return '';
+    const d0 = arr[0].slice(8, 10) + '.' + arr[0].slice(5, 7);
+    const d1 = arr[arr.length - 1].slice(8, 10) + '.' + arr[arr.length - 1].slice(5, 7);
+    return (d0 === d1 ? d0 : (d0 + '–' + d1)) + (w === 52 ? '*' : '');
+  }
+
+  function fmtWeekMonths(w) {
+    const ms = (weekMonths.get(w) || []).slice().sort((a, b) => a - b);
+    return ms.map(m => MONTHS_SHORT[m].replace('*', '')).join('/') + (w === 52 ? '*' : '');
+  }
+
+  function buildVerticalWeekTable(weeks, st, opts) {
+    const includeMonth = !!opts.includeMonth;
+    const includeBar = !!opts.includeBar;
+    const maxWeekTot = opts.maxWeekTot;
+    const groupTitle = opts.groupTitle;
+    const groupAlt = !!opts.groupAlt;
+    const subtotLabel = opts.subtotLabel;
+    const showAvgRow = !!opts.showAvgRow;
+    const spanBase = includeMonth ? 12 : 10;
+
+    let head = '';
+    if (groupTitle) {
+      head += '<tr><th class="wk-grp' + (groupAlt ? ' wk-grp-alt' : '') + '" colspan="' + spanBase + '">' + esc(groupTitle) + '</th></tr>';
+    }
+    head += '<tr><th class="wk-num-th">Нед.</th><th class="wk-dt-th">Даты</th>';
+    if (includeMonth) head += '<th class="wk-mon-th">Месяц</th>';
+    for (let d = 1; d <= 7; d++) head += '<th>' + DOW[d] + '</th>';
+    head += '<th class="wk-tot-th">Тотал</th>';
+    if (includeBar) head += '<th class="wk-bar-th">Шкала недели</th>';
+    head += '</tr>';
+
+    const dowSums = Array(8).fill(0);
+    const dowCnts = Array(8).fill(0);
+    let grandSum = 0;
+    let fullWeekSum = 0;
+    let fullWeekCnt = 0;
+    let body = '';
+
+    for (const w of weeks) {
+      const wLbl = w === 52 ? 'Н52*' : ('Н' + String(w).padStart(2, '0'));
+      const dCount = (weekDates.get(w) || []).length;
+      let wTot = 0;
+      let cells = '';
+      for (let d = 1; d <= 7; d++) {
+        const row = weekCellMap.get(w + '-' + d);
+        if (row) {
+          const v = valOf(row);
+          wTot += v;
+          dowSums[d] += v;
+          dowCnts[d] += 1;
+          const bg = heatColor(v, st.vMin, st.vMax);
+          const tip = fmtDateRu(row[0]) + ' (' + DOW_FULL[d] + ', ' + wLbl + '): ' +
+            fmtRub(v) + ' · Фуджи ' + fmtRub(row[5]) + ' + Сакура ' + fmtRub(row[6]) + ' · ' + row[7] + ' чек.';
+          cells += '<td class="val-cell" style="background:' + bg + '" title="' + esc(tip) + '">' + fmtNum(v, 'day') + '</td>';
+        } else {
+          cells += '<td class="empty">·</td>';
+        }
+      }
+      grandSum += wTot;
+      if (dCount === 7) { fullWeekSum += wTot; fullWeekCnt += 1; }
+      const pct = maxWeekTot > 0 ? Math.max(2, Math.round(wTot / maxWeekTot * 100)) : 0;
+      const totTip = wLbl + ' (' + fmtWeekRange(w) + ', ' + fmtWeekMonths(w) + ', ' + dCount + ' дн.): ' + fmtRub(wTot) + ' · ср./день ' + fmtRub(wTot / dCount);
+      const inlineBar = includeBar ? '' : ('<span class="wk-inline-bar" style="width:calc(' + pct + '% - 4px)"></span>');
+
+      body += '<tr>' +
+        '<td class="wk-num" title="' + esc(wLbl + ' · ' + fmtWeekMonths(w) + ' · ' + dCount + ' дн.') + '">' + wLbl + '</td>' +
+        '<td class="wk-dt">' + fmtWeekRange(w) + '</td>' +
+        (includeMonth ? '<td class="wk-mon">' + fmtWeekMonths(w) + '</td>' : '') +
+        cells +
+        '<td class="wk-tot" title="' + esc(totTip) + '">' + fmtNum(wTot, 'tot') + inlineBar + '</td>' +
+        (includeBar ? '<td class="wk-bar-cell"><div class="wbar-track" title="' + esc(pct + '% от пиковой недели') + '"><div class="wbar-fill" style="width:' + pct + '%"></div></div></td>' : '') +
+        '</tr>';
+    }
+
+    // Subtotal / Total row
+    const colSpanLbl = includeMonth ? 3 : 2;
+    body += '<tr class="wk-subtot"><td class="wk-num" style="text-align:left;padding-left:5px" colspan="' + colSpanLbl + '">' + esc(subtotLabel) + '</td>';
+    for (let d = 1; d <= 7; d++) {
+      body += '<td title="' + esc(DOW_FULL[d] + ': ' + fmtRub(dowSums[d])) + '">' + fmtNum(dowSums[d], 'tot') + '</td>';
+    }
+    body += '<td class="wk-tot" title="' + esc(fmtRub(grandSum)) + '">' + fmtNum(grandSum, 'tot') + '</td>';
+    if (includeBar) body += '<td class="wk-bar-cell"></td>';
+    body += '</tr>';
+
+    if (showAvgRow) {
+      body += '<tr class="wk-avg"><td class="wk-num" style="text-align:left;padding-left:5px" colspan="' + colSpanLbl + '">Ср. день / полн. нед.*</td>';
+      for (let d = 1; d <= 7; d++) {
+        const avgD = dowCnts[d] ? dowSums[d] / dowCnts[d] : 0;
+        body += '<td title="' + esc('Средний ' + DOW_FULL[d] + ': ' + fmtRub(avgD)) + '">' + fmtNum(avgD, 'day') + '</td>';
+      }
+      const avgFW = fullWeekCnt ? fullWeekSum / fullWeekCnt : 0;
+      body += '<td class="wk-tot" title="' + esc('Средняя полная 7-дневная неделя (Н02–Н51): ' + fmtRub(avgFW)) + '">' + fmtNum(avgFW, 'tot') + '</td>';
+      if (includeBar) body += '<td class="wk-bar-cell" style="font-size:8.8px;color:#4b626c">полн. Н02–Н51</td>';
+      body += '</tr>';
+    }
+
+    return '<table class="wk-tbl' + (opts.extraClass ? ' ' + opts.extraClass : '') + '">' +
+      '<thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
+  }
+
+  function renderWeeks(st) {
+    const unitTag = state.unit === 'ths' ? 'тыс. ₽' : 'млн ₽';
+    let maxWeekTot = 0;
+    let peakW = ALL_WEEKS[0];
+    let fullSum = 0, fullCnt = 0;
+    for (const w of ALL_WEEKS) {
+      let s = 0;
+      const arr = weekDates.get(w) || [];
+      for (let d = 1; d <= 7; d++) {
+        const r = weekCellMap.get(w + '-' + d);
+        if (r) s += valOf(r);
+      }
+      if (s > maxWeekTot) { maxWeekTot = s; peakW = w; }
+      if (arr.length === 7) { fullSum += s; fullCnt += 1; }
+    }
+    const avgFull = fullCnt ? fullSum / fullCnt : 0;
+    const metaTxt = 'пик: Н' + String(peakW).padStart(2, '0') + ' (' + fmtNum(maxWeekTot, 'tot') + ' ' + unitTag + ') · ср. полн. нед. (Н02–Н51): ' + fmtNum(avgFull, 'tot') + ' ' + unitTag;
+    document.getElementById('weeks-compact-meta').textContent = metaTxt;
+    document.getElementById('weeks-full-meta').textContent = metaTxt;
+
+    const wH1 = ALL_WEEKS.slice(0, 26);
+    const wH2 = ALL_WEEKS.slice(26);
+    const tH1 = wH1.reduce((acc, w) => acc + [1,2,3,4,5,6,7].reduce((s, d) => {
+      const r = weekCellMap.get(w + '-' + d); return s + (r ? valOf(r) : 0);
+    }, 0), 0);
+    const tH2 = st.ytd - tH1;
+
+    const compactHtml =
+      '<div class="q-block"><div class="tbl">' +
+      buildVerticalWeekTable(wH1, st, {
+        includeMonth: false, includeBar: false, maxWeekTot,
+        groupTitle: 'I полугодие · Недели Н01–Н26 (' + fmtNum(tH1, 'kpi') + ' ' + unitTag + ')',
+        groupAlt: false, subtotLabel: 'Итого Н01–Н26', showAvgRow: false,
+      }) +
+      '</div></div>' +
+      '<div class="q-block"><div class="tbl">' +
+      buildVerticalWeekTable(wH2, st, {
+        includeMonth: false, includeBar: false, maxWeekTot,
+        groupTitle: 'II полугодие · Недели Н27–Н52* (' + fmtNum(tH2, 'kpi') + ' ' + unitTag + ')',
+        groupAlt: true, subtotLabel: 'Итого Н27–Н52*', showAvgRow: false,
+      }) +
+      '</div></div>';
+    document.getElementById('weeks-compact-root').innerHTML = compactHtml;
+
+    // Annual summary strip across weekdays
+    let sHead = '<th class="lbl-s">Итоги по дням недели</th>';
+    let sTot = '<th>Итого 2026 (' + unitTag + ')</th>';
+    let sAvg = '<th>Средний день (' + unitTag + ')</th>';
+    let sShr = '<th>Доля дня недели</th>';
+    for (let d = 1; d <= 7; d++) {
+      sHead += '<th>' + DOW_FULL[d] + '</th>';
+      sTot += '<td title="' + esc(fmtRub(st.dowTot[d])) + '">' + fmtNum(st.dowTot[d], 'tot') + '</td>';
+      sAvg += '<td title="' + esc(st.dowCnt[d] + ' дн.') + '">' + fmtNum(st.dowTot[d] / st.dowCnt[d], 'day') + '</td>';
+      sShr += '<td>' + (st.dowTot[d] / st.ytd * 100).toLocaleString('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%</td>';
+    }
+    sHead += '<th class="tot-s">Тотал 2026</th>';
+    sTot += '<td class="tot-s" title="' + esc(fmtRub(st.ytd)) + '">' + fmtNum(st.ytd, 'tot') + '</td>';
+    sAvg += '<td class="tot-s">' + fmtNum(st.avgDay, 'day') + '</td>';
+    sShr += '<td class="tot-s">100,0%</td>';
+    document.getElementById('weeks-summary-root').innerHTML =
+      '<table class="wk-sum-tbl"><thead><tr>' + sHead + '</tr></thead><tbody>' +
+      '<tr>' + sTot + '</tr><tr>' + sAvg + '</tr><tr>' + sShr + '</tr></tbody></table>';
+
+    // Full 1-column 52-week view
+    document.getElementById('weeks-full-root').innerHTML = buildVerticalWeekTable(ALL_WEEKS, st, {
+      includeMonth: true, includeBar: true, maxWeekTot,
+      groupTitle: '', subtotLabel: 'Итого 2026 (Н01–Н52*)', showAvgRow: true, extraClass: 'wk-tbl-full',
+    });
+  }
+
   function renderAll() {
     const st = computeStats();
     renderKpis(st);
     renderQuarters(st);
+    renderWeeks(st);
     renderRibbon(st);
     renderMonthly(st);
-    document.getElementById('view-quarters').classList.toggle('active', state.view === 'quarters');
+    document.body.dataset.view = state.view;
+    document.getElementById('view-quarters').classList.toggle('active', state.view === 'both' || state.view === 'quarters');
+    document.getElementById('view-weeks-compact').classList.toggle('active', state.view === 'both');
+    document.getElementById('view-weeks').classList.toggle('active', state.view === 'weeks');
     document.getElementById('view-ribbon').classList.toggle('active', state.view === 'ribbon');
     document.getElementById('view-monthly').classList.toggle('active', state.view === 'monthly');
   }
