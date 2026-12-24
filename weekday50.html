@@ -746,13 +746,16 @@ function render() {
   document.getElementById("ecoBody").innerHTML = `
     <tr><td>Заказы в выборке ${winShort}</td><td>${fmtInt(r.ds.o)} шт.</td><td>${fmtPct(r.ds.o/DB.meta.chan_ord,1,false)} всего канала (≈${fmtInt(r.dWindowGuests)} чел.)</td></tr>
     <tr><td>Под скидкой −50% (порог ≥ ${fmtInt(cfg.dayMinChk)} ₽)</td><td>${fmtInt(r.dPaidElig)} шт.</td><td>≈${fmtInt(r.dEligGuests)} гостей · тариф ${fmtRub2(r.dAvgFee)}</td></tr>
-    <tr><td>Добирают 1 блюдо (${fmtRub(cfg.dishP)})</td><td>${fmtInt(r.dTopN)} шт.</td><td>из ${fmtInt(r.dCand)} кандидатов · еда ${fmtRub(r.dTopFood, true)}</td></tr>
-    <tr><td>Скидка на текущих чеках</td><td class="neg">${fmtRub(-r.dDisc0, true)}</td><td>прямая потеря выручки доставки</td></tr>
-    <tr class="sub-row"><td>Δ чистой прибыли без роста (с добором)</td><td class="${r.dNp0>=0?'pos':'neg'}">${fmtRub(r.dNp0, true)}</td><td>после экономии НДС, экв. и налога 22%</td></tr>
-    <tr><td>Новые заказы (план)</td><td>+${fmtInt(r.dNewN)} шт.</td><td>${fmtPct(cfg.dayOrd, 1, true)} выборки · ${fmtPct(r.dNewN/DB.meta.chan_ord, 2, true)} канала · ≈${fmtInt(dNewGuests)} чел.</td></tr>
-    <tr><td>Вклад 1 нового заказа (до налога)</td><td>${fmtRub2(r.dNewContrib)}</td><td>после расхода ${fmtRub2(r.fulfill)} (пост. = 0 ₽)</td></tr>
-    <tr><td>Δ общей выручки / Δ платы доставки</td><td>${fmtRub(r.dDrev, true)}</td><td>еда и допл. ${fmtRub(foodAndAdd, true)} · доставка ${fmtRub(r.dFeeD, true)}</td></tr>
-    <tr class="tot-row"><td>Δ чистой прибыли при выбранных параметрах</td><td class="${r.dNp>=0?'pos':'neg'}">${fmtRub(r.dNp, true)}</td><td>чистый эффект акции после налога 22%</td></tr>
+    ${cfg.dayMinChk > 0 ? `<tr><td>Добирают 1 блюдо (${fmtRub(cfg.dishP)})</td><td>${fmtInt(r.dTopN)} шт.</td><td>из ${fmtInt(r.dCand)} кандидатов · еда ${fmtRub(r.dTopFood, true)}</td></tr>` : ''}
+    <tr><td>Выручка: еда и доплаты</td><td>${fmtRub(foodAndAdd, true)}</td><td>новые +${fmtInt(r.dNewN)} шт. (${fmtPct(cfg.dayOrd,1,true)} выб., ≈${fmtInt(dNewGuests)} чел.)${r.dTopFood + r.dChkFood > 0 ? ' + добор/чек' : ''}</td></tr>
+    <tr><td>Выручка: доставка с новых заказов</td><td>${fmtRub(feeNew, true)}</td><td>+${fmtInt(r.dNewN)} шт. × ${fmtRub2(r.dNewFee)} (уже с −50%)</td></tr>
+    <tr><td>Выручка: скидка −50% на доставку</td><td class="neg">${fmtRub(-discAll, true)}</td><td>прямая потеря выручки доставки (итого по дост.: ${fmtRub(r.dFeeD, true)})</td></tr>
+    <tr class="sub-row"><td>Итого Δ выручки</td><td>${fmtRub(r.dDrev, true)}</td><td>еда и допл. + доставка новых − скидка</td></tr>
+    <tr><td>Потеря маржи доставки (до налога)</td><td class="neg">${fmtRub(lostFeeMargin, true)}</td><td>скидка × 80,67% (после НДС/экв.; без роста: ${fmtRub(r.dNp0, true)} чист.)</td></tr>
+    ${gainExtras > 0 ? `<tr><td>Вклад добора и роста чека (до налога)</td><td class="pos">${fmtRub(gainExtras, true)}</td><td>доп. еда ${fmtRub(r.dTopFood + r.dChkFood)} × 71,74% маржи</td></tr>` : ''}
+    <tr><td>Вклад новых заказов (до налога)</td><td class="${gainNew>=0?'pos':'neg'}">${fmtRub(gainNew, true)}</td><td>+${fmtInt(r.dNewN)} шт. × ${fmtRub2(r.dNewContrib)} (после ${fmtRub2(r.fulfill)}/зак.)</td></tr>
+    <tr class="sub-row"><td>Прибыль до налога на прибыль</td><td class="${ebtAll>=0?'pos':'neg'}">${fmtRub(ebtAll, true)}</td><td>потеря маржи доставки${gainExtras > 0 ? ' + добор/чек' : ''} + вклад новых</td></tr>
+    <tr class="tot-row"><td>Δ чистой прибыли при выбранных параметрах</td><td class="${r.dNp>=0?'pos':'neg'}">${fmtRub(r.dNp, true)}</td><td>до налога × 78% (после налога на прибыль 22%)</td></tr>
   `;
   document.getElementById("ecoCalcNote").innerHTML =
     `<b>Выручка:</b> еда и доплаты ${fmtRub(foodAndAdd, true)} + доставка новых ${fmtRub(feeNew, true)} − скидка ${fmtRub(discAll)} = <b>${fmtRub(r.dDrev, true)}</b><br/>` +
