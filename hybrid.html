@@ -230,7 +230,6 @@
     <div class="card kpi" id="kpiNpCard">
       <div class="kpi-label">Δ чистой прибыли при выбранных параметрах</div>
       <div class="kpi-val" id="kpiNp">—</div>
-      <div class="kpi-sub" id="kpiNpSub">—</div>
     </div>
     <div class="card kpi k-amber">
       <div class="kpi-label">Новых заказов до окупаемости (0 ₽)</div>
@@ -723,7 +722,6 @@ function render() {
   npEl.textContent = fmtRub(r.totNp, true);
   npEl.className = "kpi-val " + (r.totNp >= 0 ? "pos" : "neg");
   document.getElementById("kpiNpCard").className = "card kpi " + (r.totNp >= 0 ? "k-green" : "k-red");
-  document.getElementById("kpiNpSub").innerHTML = `Δ выручки (доп. продажи − скидка): <b>${fmtRub(r.totDrev, true)}/мес.</b>`;
 
   const hBeG = r.hBeOrd >= 0 ? r.hBeOrd / r.chanFreq : 0;
   document.getElementById("kpiBeOrd").textContent = r.hBeOrd >= 0 ? `${fmtInt(r.hBeOrd)} зак.` : "Нет";
