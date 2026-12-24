@@ -351,6 +351,7 @@
           <tbody id="ecoBody"></tbody>
         </table>
       </div>
+      <div class="calc-strip" id="ecoCalcNote"></div>
     </div>
     <div class="card">
       <h2 class="sec-title" style="margin-bottom:9px;"><span class="sec-num teal">3</span>Точки безубыточности (сколько нужно до 0 ₽)</h2>
@@ -733,7 +734,15 @@ function render() {
     vb.innerHTML = `<b>Итог по Сценарию 1 (${winFull}): при выбранных параметрах скидка УБЫТОЧНА (${fmtRub(r.dNp, true)}/мес. чистой прибыли).</b> Чтобы выйти в ноль, нужно <b>${fmtInt(r.s1BeOrd)} новых заказов/мес.</b> (в плане ${fmtInt(r.dNewN)} шт.) — либо ввести порог 2 000 ₽ и виджет добора в корзине.`;
   }
 
-  // Table 2: Economics
+  // Table 2: Economics + ultra-concise breakdown
+  const foodAndAdd = r.dTopFood + r.dChkFood + r.dNewN * r.dNewNb;
+  const feeNew = r.dNewN * r.dNewFee;
+  const discAll = r.dDisc0 + r.dDiscTop;
+  const lostFeeMargin = -discAll * K_SVC;
+  const gainExtras = (r.dTopFood + r.dChkFood) * K_FOOD;
+  const gainNew = r.dNewN * r.dNewContrib;
+  const ebtAll = lostFeeMargin + gainExtras + gainNew;
+
   document.getElementById("ecoBody").innerHTML = `
     <tr><td>Заказы в выборке ${winShort}</td><td>${fmtInt(r.ds.o)} шт.</td><td>${fmtPct(r.ds.o/DB.meta.chan_ord,1,false)} всего канала (≈${fmtInt(r.dWindowGuests)} чел.)</td></tr>
     <tr><td>Под скидкой −50% (порог ≥ ${fmtInt(cfg.dayMinChk)} ₽)</td><td>${fmtInt(r.dPaidElig)} шт.</td><td>≈${fmtInt(r.dEligGuests)} гостей · тариф ${fmtRub2(r.dAvgFee)}</td></tr>
@@ -742,9 +751,12 @@ function render() {
     <tr class="sub-row"><td>Δ чистой прибыли без роста (с добором)</td><td class="${r.dNp0>=0?'pos':'neg'}">${fmtRub(r.dNp0, true)}</td><td>после экономии НДС, экв. и налога 22%</td></tr>
     <tr><td>Новые заказы (план)</td><td>+${fmtInt(r.dNewN)} шт.</td><td>${fmtPct(cfg.dayOrd, 1, true)} выборки · ${fmtPct(r.dNewN/DB.meta.chan_ord, 2, true)} канала · ≈${fmtInt(dNewGuests)} чел.</td></tr>
     <tr><td>Вклад 1 нового заказа (до налога)</td><td>${fmtRub2(r.dNewContrib)}</td><td>после расхода ${fmtRub2(r.fulfill)} (пост. = 0 ₽)</td></tr>
-    <tr><td>Δ общей выручки / Δ платы доставки</td><td>${fmtRub(r.dDrev, true)}</td><td>в т.ч. доставка ${fmtRub(r.dFeeD, true)}</td></tr>
+    <tr><td>Δ общей выручки / Δ платы доставки</td><td>${fmtRub(r.dDrev, true)}</td><td>еда и допл. ${fmtRub(foodAndAdd, true)} · доставка ${fmtRub(r.dFeeD, true)}</td></tr>
     <tr class="tot-row"><td>Δ чистой прибыли при выбранных параметрах</td><td class="${r.dNp>=0?'pos':'neg'}">${fmtRub(r.dNp, true)}</td><td>чистый эффект акции после налога 22%</td></tr>
   `;
+  document.getElementById("ecoCalcNote").innerHTML =
+    `<b>Выручка:</b> еда и доплаты ${fmtRub(foodAndAdd, true)} + доставка новых ${fmtRub(feeNew, true)} − скидка ${fmtRub(discAll)} = <b>${fmtRub(r.dDrev, true)}</b><br/>` +
+    `<b>Прибыль:</b> (потеря маржи доставки ${fmtRub(lostFeeMargin, true)}${gainExtras > 0 ? ' + добор/чек ' + fmtRub(gainExtras, true) : ''} + вклад новых ${fmtRub(gainNew, true)}) = <b>${fmtRub(ebtAll, true)}</b> до налога × 78% = <b>${fmtRub(r.dNp, true)}</b>`;
 
   // Table 3: Break-even
   const beNoChkG = r.s1BeOrdNoChk >= 0 ? r.s1BeOrdNoChk / r.dFreq : 0;
