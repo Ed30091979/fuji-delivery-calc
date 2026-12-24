@@ -54,6 +54,7 @@
       padding: 14px 17px; box-shadow: var(--shadow);
     }
     .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+    .kpi-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .kpi { border-top: 4px solid var(--navy); }
     .kpi.k-green { border-top-color: var(--green); }
     .kpi.k-red { border-top-color: var(--red); }
@@ -189,12 +190,12 @@
     }
     .footer { text-align: center; font-size: 10.8px; color: var(--muted); padding: 4px 0 6px; }
     @media (max-width: 1040px) {
-      .kpi-grid, .inputs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-grid, .kpi-grid.cols-3, .inputs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .levers-1, .levers-2, .two-col, .assump-grid, .panel-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
       body { padding: 10px; }
-      .kpi-grid, .inputs-grid { grid-template-columns: 1fr; }
+      .kpi-grid, .kpi-grid.cols-3, .inputs-grid { grid-template-columns: 1fr; }
     }
     @media print {
       body { background: #FFF; padding: 0; font-size: 10px; }
@@ -220,7 +221,7 @@
     </div>
   </header>
 
-  <section class="kpi-grid">
+  <section class="kpi-grid cols-3">
     <div class="card kpi k-red">
       <div class="kpi-label">Δ чистой прибыли без роста (с добором)</div>
       <div class="kpi-val neg" id="kpiNp0">—</div>
@@ -235,11 +236,6 @@
       <div class="kpi-label">Новых заказов до окупаемости (0 ₽)</div>
       <div class="kpi-val" id="kpiBeOrd">—</div>
       <div class="kpi-sub" id="kpiBeOrdSub">—</div>
-    </div>
-    <div class="card kpi k-teal">
-      <div class="kpi-label">Рост чека выборки до 0 ₽ (если 0 новых)</div>
-      <div class="kpi-val" id="kpiBeChk">—</div>
-      <div class="kpi-sub" id="kpiBeChkSub">—</div>
     </div>
   </section>
 
@@ -726,8 +722,6 @@ function render() {
   document.getElementById("kpiBeOrdSub").textContent = r.s1BeOrd >= 0
     ? `${fmtPct(r.s1BeOrd/r.ds.o, 2, true)} выборки · ${fmtPct(r.s1BeOrd/DB.meta.chan_ord, 2, true)} канала · ≈${fmtInt(beGuests)} чел.`
     : "Отрицательный вклад заказа";
-  document.getElementById("kpiBeChk").textContent = fmtRub2(r.s1BeChkRub, true);
-  document.getElementById("kpiBeChkSub").textContent = `${fmtPct(r.s1BeChkRub/r.dChkNb, 2, true)} к чеку ${fmtRub(r.dChkNb)} → ${fmtRub(r.dChkNb + r.s1BeChkRub)}`;
 
   // Verdict
   const vb = document.getElementById("verdictBar");
@@ -758,7 +752,6 @@ function render() {
     <tr class="tot-row"><td>Новых заказов (при тек. росте чека)</td><td>${fmtInt(r.s1BeOrd)} шт./мес.</td><td>${fmtPct(r.s1BeOrd/r.ds.o,2,true)} выборки · ${fmtPct(r.s1BeOrd/DB.meta.chan_ord,2,true)} канала · ≈${fmtInt(beGuests)} чел.</td></tr>
     <tr><td>В среднем в рабочий день (Пн–Чт)</td><td>+${fmt1(r.s1BeOrd/WEEKDAYS_MO)} шт./дн.</td><td>при 17,4 дня Пн–Чт в месяц</td></tr>
     <tr><td>Новых заказов (если 0% роста чека)</td><td>${fmtInt(r.s1BeOrdNoChk)} шт./мес.</td><td>${fmtPct(r.s1BeOrdNoChk/r.ds.o,2,true)} выборки · ≈${fmtInt(beNoChkG)} чел.</td></tr>
-    <tr class="sub-row"><td>Рост чека выборки (если 0 новых зак.)</td><td>${fmtRub2(r.s1BeChkRub, true)}</td><td>${fmtPct(r.s1BeChkRub/r.dChkNb,2,true)} к чеку ${fmtRub(r.dChkNb)} → ${fmtRub(r.dChkNb+r.s1BeChkRub)}</td></tr>
   `;
 
   // Section 4: Plain language
