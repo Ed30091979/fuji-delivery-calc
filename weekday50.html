@@ -343,12 +343,6 @@
         </div>
       </div>
     </div>
-
-    <div class="toggles-bar">
-      <span class="fixed-pill">Постоянные расходы сети (аренда, ЖКХ, штат) = 0 ₽ — не включены</span>
-      <label><input type="checkbox" id="kitOn" checked /> ФОТ кухни 60 ₽ / новый заказ <span style="font-weight:400;color:var(--muted)">(выкл. = 0 ₽ при резерве текущей смены)</span></label>
-      <label><input type="checkbox" id="acqOn" checked /> Маркетинг 100 ₽ / новый заказ <span style="font-weight:400;color:var(--muted)">(выкл. = 0 ₽ при органике)</span></label>
-    </div>
   </section>
 
   <!-- SECTIONS 2 & 3 -->
@@ -581,7 +575,7 @@ function calcDelivery(cfg) {
 }
 
 
-const DEFAULTS = { dayEnd: 17, dayMinChk: 0, dayTake: 18, dayOrd: 2.5, dayChk: 0.0, dayKNew: 90, dishP: 269, kitOn: true, acqOn: true };
+const DEFAULTS = { dayEnd: 17, dayMinChk: 0, dayTake: 18, dayOrd: 2.5, dayChk: 0.0, dayKNew: 90, dishP: 269 };
 const SLIDER_IDS = ["dayTake", "dayOrd", "dayChk", "dayKNew", "dishP"];
 
 function readCfg() {
@@ -593,8 +587,8 @@ function readCfg() {
     dayChk: Number(document.getElementById("dayChk").value) / 100,
     dayKNew: Number(document.getElementById("dayKNew").value) / 100,
     dishP: Number(document.getElementById("dishP").value),
-    kitOn: document.getElementById("kitOn").checked,
-    acqOn: document.getElementById("acqOn").checked,
+    kitOn: true,
+    acqOn: true,
     feeTop: 49, t1: 3100, t2: 3769, take1: 0.18, take2: 0.10, eveOrd: 0.012, eveKNew: 0.90,
   };
 }
@@ -607,9 +601,7 @@ function isDirty() {
     Number(document.getElementById("dayOrd").value) !== DEFAULTS.dayOrd ||
     Number(document.getElementById("dayChk").value) !== DEFAULTS.dayChk ||
     Number(document.getElementById("dayKNew").value) !== DEFAULTS.dayKNew ||
-    Number(document.getElementById("dishP").value) !== DEFAULTS.dishP ||
-    document.getElementById("kitOn").checked !== DEFAULTS.kitOn ||
-    document.getElementById("acqOn").checked !== DEFAULTS.acqOn
+    Number(document.getElementById("dishP").value) !== DEFAULTS.dishP
   );
 }
 
@@ -617,8 +609,6 @@ function applyDefaults(flashBtn) {
   document.getElementById("dayEnd").value = DEFAULTS.dayEnd;
   document.getElementById("dayMinChk").value = DEFAULTS.dayMinChk;
   SLIDER_IDS.forEach(id => document.getElementById(id).value = DEFAULTS[id]);
-  document.getElementById("kitOn").checked = DEFAULTS.kitOn;
-  document.getElementById("acqOn").checked = DEFAULTS.acqOn;
   try { window.history.replaceState(null, "", window.location.pathname); } catch (_) {}
   render();
   if (flashBtn) {
@@ -641,8 +631,6 @@ function loadFromUrl() {
   if (sp.has("dc")) document.getElementById("dayChk").value = Number(sp.get("dc"));
   if (sp.has("dk")) document.getElementById("dayKNew").value = Number(sp.get("dk"));
   if (sp.has("dp")) document.getElementById("dishP").value = Number(sp.get("dp"));
-  if (sp.has("kt")) document.getElementById("kitOn").checked = sp.get("kt") !== "0";
-  if (sp.has("aq")) document.getElementById("acqOn").checked = sp.get("aq") !== "0";
 }
 
 function syncUrl(cfg) {
@@ -655,7 +643,6 @@ function syncUrl(cfg) {
   sp.set("dm", cfg.dayMinChk); sp.set("dt", Math.round(cfg.dayTake*100));
   sp.set("do", (cfg.dayOrd*100).toFixed(1)); sp.set("dc", (cfg.dayChk*100).toFixed(1));
   sp.set("dk", Math.round(cfg.dayKNew*100)); sp.set("dp", cfg.dishP);
-  sp.set("kt", cfg.kitOn ? "1" : "0"); sp.set("aq", cfg.acqOn ? "1" : "0");
   try { window.history.replaceState(null, "", window.location.pathname + "?" + sp.toString()); } catch (_) {}
 }
 
@@ -772,7 +759,6 @@ function render() {
     <tr><td>В среднем в рабочий день (Пн–Чт)</td><td>+${fmt1(r.s1BeOrd/WEEKDAYS_MO)} шт./дн.</td><td>при 17,4 дня Пн–Чт в месяц</td></tr>
     <tr><td>Новых заказов (если 0% роста чека)</td><td>${fmtInt(r.s1BeOrdNoChk)} шт./мес.</td><td>${fmtPct(r.s1BeOrdNoChk/r.ds.o,2,true)} выборки · ≈${fmtInt(beNoChkG)} чел.</td></tr>
     <tr class="sub-row"><td>Рост чека выборки (если 0 новых зак.)</td><td>${fmtRub2(r.s1BeChkRub, true)}</td><td>${fmtPct(r.s1BeChkRub/r.dChkNb,2,true)} к чеку ${fmtRub(r.dChkNb)} → ${fmtRub(r.dChkNb+r.s1BeChkRub)}</td></tr>
-    <tr><td>Справочно: если без ФОТ кухни (0 ₽)</td><td>${fmtInt(calcDelivery({...cfg, kitOn:false}).s1BeOrd)} шт./мес.</td><td>прибыль вырастет на ${fmtRub(calcDelivery({...cfg, kitOn:false}).dNp - r.dNp, true)}/мес.</td></tr>
   `;
 
   // Section 4: Plain language
@@ -791,7 +777,7 @@ function render() {
       : `<div class="assump-box">
            <span class="assump-tag">3. Предзаказы и расходы на заказ</span>
            <h4>Два главных контроля при запуске</h4>
-           В ${winShort} оформляется <b>${fmtInt(r.ds.pr)} предзаказов/мес.</b> — если гость ставит доставку на вечерний пик (18+), тарифицируйте по времени <b>доставки</b>. Постоянные расходы сети (аренда, штат) = <b>0 ₽</b>; кухню 60 ₽ и маркетинг 100 ₽ можно выключить галочками выше.
+           В ${winShort} оформляется <b>${fmtInt(r.ds.pr)} предзаказов/мес.</b> — если гость ставит доставку на вечерний пик (18+), тарифицируйте по времени <b>доставки</b>. Постоянные расходы сети (аренда, штат) = <b>0 ₽</b>.
          </div>`;
 
   document.getElementById("assumpGrid").innerHTML = `
@@ -811,8 +797,6 @@ function render() {
 
 document.getElementById("dayEnd").addEventListener("change", render);
 document.getElementById("dayMinChk").addEventListener("change", render);
-document.getElementById("kitOn").addEventListener("change", render);
-document.getElementById("acqOn").addEventListener("change", render);
 SLIDER_IDS.forEach(id => {
   const el = document.getElementById(id);
   el.addEventListener("input", render);

@@ -368,12 +368,6 @@
         </div>
       </div>
     </div>
-
-    <div class="toggles-bar">
-      <span class="fixed-pill">Постоянные расходы сети (аренда, ЖКХ, штат) = 0 ₽ — не включены</span>
-      <label><input type="checkbox" id="kitOn" checked /> ФОТ кухни 60 ₽ / новый заказ <span style="font-weight:400;color:var(--muted)">(выкл. = 0 ₽ при резерве текущей смены)</span></label>
-      <label><input type="checkbox" id="acqOn" checked /> Маркетинг 100 ₽ / новый заказ <span style="font-weight:400;color:var(--muted)">(выкл. = 0 ₽ при органике)</span></label>
-    </div>
   </section>
 
   <!-- SECTIONS 2 & 3 -->
@@ -606,7 +600,7 @@ function calcDelivery(cfg) {
 }
 
 
-const DEFAULTS = { dayMinChk: 0, dayOrd: 2.5, dayChk: 0.0, dayTake: 18, dayKNew: 90, feeTop: 49, dishP: 269, t1: 3100, t2: 3769, take1: 18, take2: 10, eveOrd: 1.2, kitOn: true, acqOn: true };
+const DEFAULTS = { dayMinChk: 0, dayOrd: 2.5, dayChk: 0.0, dayTake: 18, dayKNew: 90, feeTop: 49, dishP: 269, t1: 3100, t2: 3769, take1: 18, take2: 10, eveOrd: 1.2 };
 const SLIDER_IDS = ["dayOrd","dayChk","dayTake","dayKNew","dishP","t1","t2","take1","take2","eveOrd"];
 
 function readCfg() {
@@ -625,8 +619,8 @@ function readCfg() {
     take2: Number(document.getElementById("take2").value) / 100,
     eveOrd: Number(document.getElementById("eveOrd").value) / 100,
     eveKNew: 0.90,
-    kitOn: document.getElementById("kitOn").checked,
-    acqOn: document.getElementById("acqOn").checked,
+    kitOn: true,
+    acqOn: true,
   };
 }
 
@@ -634,8 +628,6 @@ function isDirty() {
   return (
     Number(document.getElementById("dayMinChk").value) !== DEFAULTS.dayMinChk ||
     Number(document.getElementById("feeTop").value) !== DEFAULTS.feeTop ||
-    document.getElementById("kitOn").checked !== DEFAULTS.kitOn ||
-    document.getElementById("acqOn").checked !== DEFAULTS.acqOn ||
     SLIDER_IDS.some(id => Number(document.getElementById(id).value) !== DEFAULTS[id])
   );
 }
@@ -644,8 +636,6 @@ function applyDefaults(flashBtn) {
   document.getElementById("dayMinChk").value = DEFAULTS.dayMinChk;
   document.getElementById("feeTop").value = DEFAULTS.feeTop;
   SLIDER_IDS.forEach(id => document.getElementById(id).value = DEFAULTS[id]);
-  document.getElementById("kitOn").checked = DEFAULTS.kitOn;
-  document.getElementById("acqOn").checked = DEFAULTS.acqOn;
   try { window.history.replaceState(null, "", window.location.pathname); } catch (_) {}
   render();
   if (flashBtn) {
@@ -660,8 +650,6 @@ function loadFromUrl() {
   const sp = new URLSearchParams(window.location.search);
   const map = { dm:"dayMinChk", do:"dayOrd", dc:"dayChk", dt:"dayTake", dk:"dayKNew", ft:"feeTop", dp:"dishP", t1:"t1", t2:"t2", r1:"take1", r2:"take2", eo:"eveOrd" };
   Object.entries(map).forEach(([k, id]) => { if (sp.has(k)) document.getElementById(id).value = Number(sp.get(k)); });
-  if (sp.has("kt")) document.getElementById("kitOn").checked = sp.get("kt") !== "0";
-  if (sp.has("aq")) document.getElementById("acqOn").checked = sp.get("aq") !== "0";
 }
 
 function syncUrl(cfg) {
@@ -676,7 +664,6 @@ function syncUrl(cfg) {
   sp.set("dp", cfg.dishP); sp.set("t1", cfg.t1); sp.set("t2", Math.max(cfg.t2, cfg.t1+1));
   sp.set("r1", Math.round(cfg.take1*100)); sp.set("r2", Math.round(cfg.take2*100));
   sp.set("eo", (cfg.eveOrd*100).toFixed(1));
-  sp.set("kt", cfg.kitOn ? "1" : "0"); sp.set("aq", cfg.acqOn ? "1" : "0");
   try { window.history.replaceState(null, "", window.location.pathname + "?" + sp.toString()); } catch (_) {}
 }
 
@@ -774,7 +761,6 @@ function render() {
     <tr><td>↳ ≈ уникальных гостей, чел.</td><td>≈${fmtInt(r.s1BeOrd/r.dFreq)}</td><td>≈${fmtInt(r.eBeOrd/r.eFreq)}</td><td><b>≈${fmtInt(hBeG)} чел.</b></td></tr>
     <tr class="sub-row"><td>Экв. доборов ${fmtRub(cfg.dishP)} (0 новых)</td><td>—</td><td>—</td><td><b>${fmtInt(r.hBeTopEq)} шт.</b></td></tr>
     <tr><td>Рост чека еды (0 новых), ₽</td><td>${fmtRub2(r.s1BeChkRub,true)}</td><td>${fmtRub2(-r.eEbt0/(r.es.e*K_FOOD),true)}</td><td><b>${fmtRub2(r.hBeChkRub,true)}</b></td></tr>
-    <tr><td>Если без ФОТ кухни (0 ₽)</td><td colspan="3" style="text-align:center;">Прибыль Гибрида: <b>${fmtRub(calcDelivery({...cfg, kitOn:false}).totNp, true)}/мес.</b> (+${fmtRub(calcDelivery({...cfg, kitOn:false}).totNp - r.totNp)})</td></tr>
   `;
 
   // Section 4: Plain language
@@ -799,8 +785,6 @@ function render() {
 
 document.getElementById("dayMinChk").addEventListener("change", render);
 document.getElementById("feeTop").addEventListener("change", render);
-document.getElementById("kitOn").addEventListener("change", render);
-document.getElementById("acqOn").addEventListener("change", render);
 SLIDER_IDS.forEach(id => {
   const el = document.getElementById(id);
   el.addEventListener("input", render);
