@@ -1,0 +1,82 @@
+name: Update Fuji Revenue Matrix
+
+on:
+  schedule:
+    # 08:35 Samara (UTC+4) daily, after 08:05 iiko load chain
+    - cron: '35 4 * * *'
+    # 10:15 Samara backup retry in case morning load finished late
+    - cron: '15 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-revenue-matrix
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Verify required secrets are configured
+        env:
+          FUJI_PG_HOST: ${{ secrets.FUJI_PG_HOST }}
+          FUJI_PG_PORT: ${{ secrets.FUJI_PG_PORT }}
+          FUJI_PG_DB: ${{ secrets.FUJI_PG_DB }}
+          FUJI_PG_USER: ${{ secrets.FUJI_PG_USER }}
+          FUJI_PG_PASSWORD: ${{ secrets.FUJI_PG_PASSWORD }}
+          REPORT_PASSWORD: ${{ secrets.REPORT_PASSWORD }}
+        run: |
+          missing=""
+          for name in FUJI_PG_HOST FUJI_PG_PORT FUJI_PG_DB FUJI_PG_USER FUJI_PG_PASSWORD REPORT_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              missing="$missing $name"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing"
+            echo "Add them under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          echo "All required secrets are present."
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install --no-cache-dir "psycopg[binary]" "cryptography"
+
+      - name: Fetch data, run DQ checks, and rebuild encrypted HTML
+        env:
+          FUJI_PG_HOST: ${{ secrets.FUJI_PG_HOST }}
+          FUJI_PG_PORT: ${{ secrets.FUJI_PG_PORT }}
+          FUJI_PG_DB: ${{ secrets.FUJI_PG_DB }}
+          FUJI_PG_USER: ${{ secrets.FUJI_PG_USER }}
+          FUJI_PG_PASSWORD: ${{ secrets.FUJI_PG_PASSWORD }}
+          FUJI_PG_SSLMODE: ${{ secrets.FUJI_PG_SSLMODE }}
+          REPORT_PASSWORD: ${{ secrets.REPORT_PASSWORD }}
+          OUT_HTML: revenue-matrix-2026.html
+        run: python scripts/update_revenue_matrix.py
+
+      - name: Commit and push updated matrix
+        run: |
+          if git diff --quiet -- revenue-matrix-2026.html; then
+            echo "No changes to revenue-matrix-2026.html; skipping commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add revenue-matrix-2026.html
+          git commit -m "Auto-update revenue matrix ($(TZ=Europe/Samara date +%Y-%m-%d))"
+          git pull --rebase origin main
+          git push origin main
