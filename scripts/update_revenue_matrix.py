@@ -25,7 +25,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
-TEMPLATE_VERSION = "fuji-matrix-enc-v1"
+TEMPLATE_VERSION = "fuji-matrix-enc-v2"
 PBKDF2_ITERATIONS = 600_000
 SAMARA_TZ = ZoneInfo("Europe/Samara")
 
@@ -586,17 +586,48 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
     color: var(--muted);
     margin-bottom: 6px;
   }}
+  .ramp-group {{
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }}
   .ramp {{
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
   }}
+  .ramp-tag {{
+    font-weight: 700;
+    font-size: 9.8px;
+    padding: 0 4px;
+    border-radius: 3px;
+  }}
+  .ramp-tag-blue {{ color: #2b5882; background: #e8f1f8; }}
+  .ramp-tag-amber {{ color: #7a4b12; background: #faefd9; }}
   .ramp-box {{
     display: inline-block;
-    width: 78px;
+    width: 62px;
     height: 9px;
     border: 1px solid var(--border-strong);
     background: linear-gradient(90deg, #ffffff 0%, #c8e6dd 50%, #7bc0ab 100%);
+  }}
+  .ramp-blue {{
+    border-color: #7ea3c5;
+    background: linear-gradient(90deg, #ffffff 0%, #c8dfef 50%, #73a1cc 100%);
+  }}
+  .ramp-amber {{
+    border-color: #cfa061;
+    background: linear-gradient(90deg, #ffffff 0%, #f5dfb8 50%, #e2a552 100%);
+  }}
+  tbody td.peak-wkdy {{
+    box-shadow: inset 0 0 0 1px rgba(45, 97, 140, 0.58);
+    font-weight: 600;
+  }}
+  tbody td.peak-wknd {{
+    box-shadow: inset 0 0 0 1px rgba(158, 98, 22, 0.58);
+    font-weight: 600;
   }}
   .quarter-grid {{
     display: flex;
@@ -687,7 +718,12 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
     padding: 2.5px 5px;
     border-right: 1.5px solid var(--border-strong);
   }}
-  tbody tr.wknd th.dow {{ background: #eef5f3; color: var(--primary); }}
+  tbody tr.wkdy th.dow {{ border-left: 3px solid #73a1cc; }}
+  tbody tr.wknd th.dow {{
+    background: #fdf6eb;
+    color: #7a4b12;
+    border-left: 3px solid #e2a552;
+  }}
   tbody td.m-start {{ border-left: 1px solid var(--border-strong); }}
   tbody td.empty {{
     background: var(--empty-bg);
@@ -771,6 +807,16 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
     text-align: center;
     border-bottom: 1.5px solid var(--primary);
     padding: 2.5px 2px;
+  }}
+  table.wk-tbl thead th.col-wkdy {{
+    border-top: 2.5px solid #73a1cc;
+    background: #eaf2f8;
+    color: #2b5882;
+  }}
+  table.wk-tbl thead th.col-wknd {{
+    border-top: 2.5px solid #e2a552;
+    background: #fbf1e2;
+    color: #7a4b12;
   }}
   table.wk-tbl thead th.wk-grp {{
     background: var(--primary);
@@ -1009,8 +1055,13 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
     .kpi-lbl {{ font-size: 7px; }}
     .kpi-val {{ font-size: 12px; }}
     .kpi-sub {{ font-size: 7px; margin-top: 1px; }}
-    .legend-bar {{ font-size: 7.4px; margin-bottom: 3px; }}
-    .ramp-box {{ width: 58px; height: 6px; }}
+    .legend-bar {{ font-size: 7.4px; margin-bottom: 3px; gap: 6px; }}
+    .ramp-group {{ gap: 7px; }}
+    .ramp-box {{ width: 46px; height: 6px; }}
+    .ramp-tag {{ font-size: 6.8px; padding: 0 3px; }}
+    tbody tr.wkdy th.dow {{ border-left-width: 2.5px; }}
+    tbody tr.wknd th.dow {{ border-left-width: 2.5px; }}
+    table.wk-tbl thead th.col-wkdy, table.wk-tbl thead th.col-wknd {{ border-top-width: 2px; }}
     #view-quarters {{ display: none !important; }}
     #view-weeks-compact {{ display: none !important; }}
     #view-weeks {{ display: none !important; }}
@@ -1109,6 +1160,10 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
         <button type="button" class="seg-btn" data-view="ribbon">Лента</button>
         <button type="button" class="seg-btn" data-view="monthly">По месяцам</button>
       </div>
+      <div class="seg-wrap" role="group" aria-label="Подсветка">
+        <button type="button" class="seg-btn active" data-heat="split">Будни / Пт–Вс</button>
+        <button type="button" class="seg-btn" data-heat="single">Общая</button>
+      </div>
       <button type="button" class="logout-btn" id="logout-btn" title="Очистить сохранённый пароль и заблокировать экран">Выйти</button>
     </div>
   </header>
@@ -1120,11 +1175,7 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
       <span class="units-note" id="units-note"></span> ·
       <span>Пограничные недели разнесены строго по месяцу без двойного счёта · «·» — день в другом месяце</span>
     </div>
-    <div class="ramp">
-      <span id="ramp-min">мин</span>
-      <span class="ramp-box" aria-hidden="true"></span>
-      <span id="ramp-max">макс</span>
-    </div>
+    <div class="ramp-group" id="legend-ramps"></div>
   </div>
 
   <section id="view-quarters" class="view-panel active">
@@ -1241,6 +1292,7 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
       contour: 'total',
       unit: 'mln',
       view: 'both',
+      heat: 'split',
     }};
 
     const yearSwitch = document.getElementById('year-switch');
@@ -1297,13 +1349,55 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
       return 'Н' + String(isoWeek).padStart(2, '0') + (isPartial ? '*' : '');
     }}
 
-    function heatColor(v, vMin, vMax) {{
-      if (vMax <= vMin) return '#ffffff';
-      const t = Math.max(0, Math.min(1, (v - vMin) / (vMax - vMin)));
-      const r = Math.round(255 - (255 - 123) * t);
-      const g = Math.round(255 - (255 - 192) * t);
-      const b = Math.round(255 - (255 - 171) * t);
+    function lerpRgb(c0, c1, t) {{
+      const k = Math.max(0, Math.min(1, t));
+      const r = Math.round(c0[0] + (c1[0] - c0[0]) * k);
+      const g = Math.round(c0[1] + (c1[1] - c0[1]) * k);
+      const b = Math.round(c0[2] + (c1[2] - c0[2]) * k);
       return 'rgb(' + r + ',' + g + ',' + b + ')';
+    }}
+
+    function p95(values) {{
+      if (!values.length) return 0;
+      const arr = values.slice().sort((a, b) => a - b);
+      const pos = 0.95 * (arr.length - 1);
+      const lo = Math.floor(pos), hi = Math.ceil(pos);
+      if (lo === hi) return arr[lo];
+      return arr[lo] + (arr[hi] - arr[lo]) * (pos - lo);
+    }}
+
+    function heatStyleFor(v, dow, st) {{
+      if (state.heat === 'single') {{
+        const t = st.vMax > st.vMin ? (v - st.vMin) / (st.vMax - st.vMin) : 0;
+        return {{ bg: lerpRgb([255, 255, 255], [123, 192, 171], t), cls: '' }};
+      }}
+      if (dow <= 4) {{
+        const cap = st.wkdyP95 > st.wkdyMin ? st.wkdyP95 : st.wkdyMax;
+        const t = cap > st.wkdyMin ? (v - st.wkdyMin) / (cap - st.wkdyMin) : 0;
+        return {{
+          bg: lerpRgb([255, 255, 255], [115, 161, 204], t),
+          cls: (v > st.wkdyP95 && st.wkdyMax > st.wkdyP95) ? ' peak-wkdy' : '',
+        }};
+      }}
+      const cap = st.wkndP95 > st.wkndMin ? st.wkndP95 : st.wkndMax;
+      const t = cap > st.wkndMin ? (v - st.wkndMin) / (cap - st.wkndMin) : 0;
+      return {{
+        bg: lerpRgb([255, 255, 255], [226, 165, 82], t),
+        cls: (v > st.wkndP95 && st.wkndMax > st.wkndP95) ? ' peak-wknd' : '',
+      }};
+    }}
+
+    function monthlyHeatStyle(v, dow, mStats) {{
+      if (state.heat === 'single') {{
+        const t = mStats.allMax > mStats.allMin ? (v - mStats.allMin) / (mStats.allMax - mStats.allMin) : 0;
+        return lerpRgb([255, 255, 255], [123, 192, 171], t);
+      }}
+      if (dow <= 4) {{
+        const t = mStats.wdMax > mStats.wdMin ? (v - mStats.wdMin) / (mStats.wdMax - mStats.wdMin) : 0;
+        return lerpRgb([255, 255, 255], [115, 161, 204], t);
+      }}
+      const t = mStats.weMax > mStats.weMin ? (v - mStats.weMin) / (mStats.weMax - mStats.weMin) : 0;
+      return lerpRgb([255, 255, 255], [226, 165, 82], t);
     }}
 
     function esc(s) {{
@@ -1388,6 +1482,8 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
       const dowTot = Array(8).fill(0);
       const dowCnt = Array(8).fill(0);
       const monthDow = {{}};
+      const wkdyVals = [];
+      const wkndVals = [];
       for (const m of idx.activeMonths) monthDow[m] = Array(8).fill(0);
 
       for (const row of idx.data) {{
@@ -1399,11 +1495,18 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
         dowTot[d] += v;
         dowCnt[d] += 1;
         monthDow[m][d] += v;
-        if (d >= 5) {{ wknd += v; wkndCnt += 1; }}
-        else {{ wkdy += v; wkdyCnt += 1; }}
+        if (d >= 5) {{ wknd += v; wkndCnt += 1; wkndVals.push(v); }}
+        else {{ wkdy += v; wkdyCnt += 1; wkdyVals.push(v); }}
         if (v < vMin) vMin = v;
         if (v > vMax) {{ vMax = v; maxRow = row; }}
       }}
+
+      const wkdyMin = wkdyVals.length ? Math.min(...wkdyVals) : 0;
+      const wkdyMax = wkdyVals.length ? Math.max(...wkdyVals) : 0;
+      const wkdyP95 = p95(wkdyVals);
+      const wkndMin = wkndVals.length ? Math.min(...wkndVals) : 0;
+      const wkndMax = wkndVals.length ? Math.max(...wkndVals) : 0;
+      const wkndP95 = p95(wkndVals);
 
       let bestM = idx.activeMonths[0];
       for (const m of idx.activeMonths) {{
@@ -1418,7 +1521,8 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
       const lastM = idx.activeMonths[idx.activeMonths.length - 1];
       return {{
         ytd, fullM, fullMCnt, wknd, wkdy, wkndCnt, wkdyCnt,
-        vMin, vMax, maxRow, monthTot, monthCnt, bestM, lastM,
+        vMin, vMax, wkdyMin, wkdyMax, wkdyP95, wkndMin, wkndMax, wkndP95,
+        maxRow, monthTot, monthCnt, bestM, lastM,
         dowTot, dowCnt, monthDow, avgDay: ytd / idx.data.length,
       }};
     }}
@@ -1438,8 +1542,23 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
       document.getElementById('units-note').textContent = state.unit === 'ths'
         ? 'Единицы: тыс. ₽ (целые)'
         : ('Единицы: млн ₽ (дни — ' + (state.contour === 'sakura' ? 3 : 2) + ' знака, итоги — ' + (state.contour === 'sakura' ? 2 : 1) + ' знак)');
-      document.getElementById('ramp-min').textContent = fmtNum(st.vMin, 'day') + ' ' + unitTag;
-      document.getElementById('ramp-max').textContent = fmtNum(st.vMax, 'day') + ' ' + unitTag;
+      const rampsEl = document.getElementById('legend-ramps');
+      if (state.heat === 'split') {{
+        rampsEl.innerHTML =
+          '<span class="ramp"><span class="ramp-tag ramp-tag-blue">Пн–Чт</span>' +
+            '<span>' + fmtNum(st.wkdyMin, 'day') + '</span>' +
+            '<span class="ramp-box ramp-blue" aria-hidden="true"></span>' +
+            '<span>' + fmtNum(st.wkdyP95, 'day') + ' (P95)</span></span>' +
+          '<span class="ramp"><span class="ramp-tag ramp-tag-amber">Пт–Вс</span>' +
+            '<span>' + fmtNum(st.wkndMin, 'day') + '</span>' +
+            '<span class="ramp-box ramp-amber" aria-hidden="true"></span>' +
+            '<span>' + fmtNum(st.wkndP95, 'day') + ' (P95)</span></span>';
+      }} else {{
+        rampsEl.innerHTML =
+          '<span class="ramp"><span>' + fmtNum(st.vMin, 'day') + ' ' + unitTag + '</span>' +
+            '<span class="ramp-box" aria-hidden="true"></span>' +
+            '<span>' + fmtNum(st.vMax, 'day') + ' ' + unitTag + '</span></span>';
+      }}
 
       const lastMName = MONTHS[st.lastM] + (idx.monthPartial[st.lastM] ? '*' : '');
       const lastWInfo = idx.weekMeta.get(idx.lastWk);
@@ -1530,7 +1649,7 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
       }}
 
       for (let d = 1; d <= 7; d++) {{
-        body += '<tr' + (d >= 5 ? ' class="wknd"' : '') + '><th class="dow">' + DOW[d] + '</th>';
+        body += '<tr class="' + (d >= 5 ? 'wknd' : 'wkdy') + '"><th class="dow">' + DOW[d] + '</th>';
         for (const m of months) {{
           const weeks = idx.monthWeeks[m];
           let mRowSum = 0;
@@ -1542,10 +1661,10 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
               const v = valOf(row);
               mRowSum += v;
               colTotals[m + '-' + wk] += v;
-              const bg = heatColor(v, st.vMin, st.vMax);
+              const hs = heatStyleFor(v, d, st);
               const tip = fmtDateRu(row[0]) + ' (' + DOW_FULL[d] + ', Н' + String(row[4]).padStart(2, '0') + '): ' +
                 fmtRub(v) + ' · Фуджи ' + fmtRub(row[7]) + ' + Сакура ' + fmtRub(row[8]) + ' · ' + row[9] + ' чек.';
-              body += '<td class="val-cell' + clsStart + '" style="background:' + bg + '" title="' + esc(tip) + '">' + fmtNum(v, 'day') + '</td>';
+              body += '<td class="val-cell' + clsStart + hs.cls + '" style="background:' + hs.bg + '" title="' + esc(tip) + '">' + fmtNum(v, 'day') + '</td>';
             }} else {{
               body += '<td class="empty' + clsStart + '">·</td>';
             }}
@@ -1620,7 +1739,7 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
       }}
       head += '<tr><th class="wk-num-th">Нед.</th><th class="wk-dt-th">Даты</th>';
       if (includeMonth) head += '<th class="wk-mon-th">Месяц</th>';
-      for (let d = 1; d <= 7; d++) head += '<th>' + DOW[d] + '</th>';
+      for (let d = 1; d <= 7; d++) head += '<th class="' + (d >= 5 ? 'col-wknd' : 'col-wkdy') + '">' + DOW[d] + '</th>';
       head += '<th class="wk-tot-th">Тотал</th>';
       if (includeBar) head += '<th class="wk-bar-th">Шкала недели</th>';
       head += '</tr>';
@@ -1643,10 +1762,10 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
             wTot += v;
             dowSums[d] += v;
             dowCnts[d] += 1;
-            const bg = heatColor(v, st.vMin, st.vMax);
+            const hs = heatStyleFor(v, d, st);
             const tip = fmtDateRu(row[0]) + ' (' + DOW_FULL[d] + ', ' + wLbl + '): ' +
               fmtRub(v) + ' · Фуджи ' + fmtRub(row[7]) + ' + Сакура ' + fmtRub(row[8]) + ' · ' + row[9] + ' чек.';
-            cells += '<td class="val-cell" style="background:' + bg + '" title="' + esc(tip) + '">' + fmtNum(v, 'day') + '</td>';
+            cells += '<td class="val-cell' + hs.cls + '" style="background:' + hs.bg + '" title="' + esc(tip) + '">' + fmtNum(v, 'day') + '</td>';
           }} else {{
             cells += '<td class="empty">·</td>';
           }}
@@ -1775,12 +1894,19 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
       const unitTag = state.unit === 'ths' ? 'тыс. ₽' : 'млн ₽';
       document.getElementById('monthly-title').textContent = 'Сводная матрица · Дни недели × Месяцы ' + idx.year;
       document.getElementById('monthly-meta').textContent = CONTOUR_NAMES[state.contour] + ' · ' + unitTag;
-      let mMin = Infinity, mMax = -Infinity;
+      const mStats = {{ allMin: Infinity, allMax: -Infinity, wdMin: Infinity, wdMax: -Infinity, weMin: Infinity, weMax: -Infinity }};
       for (let d = 1; d <= 7; d++) {{
         for (const m of idx.activeMonths) {{
           const v = st.monthDow[m][d];
-          if (v < mMin) mMin = v;
-          if (v > mMax) mMax = v;
+          if (v < mStats.allMin) mStats.allMin = v;
+          if (v > mStats.allMax) mStats.allMax = v;
+          if (d <= 4) {{
+            if (v < mStats.wdMin) mStats.wdMin = v;
+            if (v > mStats.wdMax) mStats.wdMax = v;
+          }} else {{
+            if (v < mStats.weMin) mStats.weMin = v;
+            if (v > mStats.weMax) mStats.weMax = v;
+          }}
         }}
       }}
       let head = '<th class="lbl-th">День недели</th>';
@@ -1791,10 +1917,10 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
 
       let body = '';
       for (let d = 1; d <= 7; d++) {{
-        body += '<tr' + (d >= 5 ? ' class="wknd"' : '') + '><th class="dow">' + DOW_FULL[d] + '</th>';
+        body += '<tr class="' + (d >= 5 ? 'wknd' : 'wkdy') + '"><th class="dow">' + DOW_FULL[d] + '</th>';
         for (const m of idx.activeMonths) {{
           const v = st.monthDow[m][d];
-          body += '<td class="val-cell" style="background:' + heatColor(v, mMin, mMax) + '" title="' + esc(DOW_FULL[d] + ', ' + MONTHS[m] + ': ' + fmtRub(v)) + '">' + fmtNum(v, 'tot') + '</td>';
+          body += '<td class="val-cell" style="background:' + monthlyHeatStyle(v, d, mStats) + '" title="' + esc(DOW_FULL[d] + ', ' + MONTHS[m] + ': ' + fmtRub(v)) + '">' + fmtNum(v, 'tot') + '</td>';
         }}
         const dy = st.dowTot[d];
         const da = st.dowCnt[d] ? dy / st.dowCnt[d] : 0;
@@ -1831,9 +1957,9 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
       document.getElementById('view-monthly').classList.toggle('active', state.view === 'monthly');
     }}
 
-    document.querySelectorAll('.controls .seg-btn[data-contour], .controls .seg-btn[data-unit], .controls .seg-btn[data-view]').forEach(btn => {{
+    document.querySelectorAll('.controls .seg-btn[data-contour], .controls .seg-btn[data-unit], .controls .seg-btn[data-view], .controls .seg-btn[data-heat]').forEach(btn => {{
       btn.addEventListener('click', () => {{
-        const group = btn.dataset.contour ? 'contour' : (btn.dataset.unit ? 'unit' : 'view');
+        const group = btn.dataset.contour ? 'contour' : (btn.dataset.unit ? 'unit' : (btn.dataset.view ? 'view' : 'heat'));
         state[group] = btn.dataset[group];
         btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
