@@ -25,7 +25,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
-TEMPLATE_VERSION = "fuji-matrix-enc-v2"
+TEMPLATE_VERSION = "fuji-matrix-enc-v3"
 PBKDF2_ITERATIONS = 600_000
 SAMARA_TZ = ZoneInfo("Europe/Samara")
 
@@ -167,9 +167,13 @@ def load_from_csv(path: Path) -> list[dict]:
     return rows
 
 
+def is_holiday_relaxed(d: dt.date) -> bool:
+    return (d.month == 1 and d.day == 1) or (d.month == 12 and d.day == 31)
+
+
 def trim_and_validate(rows: list[dict]) -> list[dict]:
     rows = sorted(rows, key=lambda r: r["date"])
-    while rows and (rows[-1]["open_checks"] > 0 or rows[-1]["points_cnt"] < 20):
+    while rows and (rows[-1]["open_checks"] > 0 or (not is_holiday_relaxed(rows[-1]["date"]) and rows[-1]["points_cnt"] < 20)):
         dropped = rows.pop()
         print(
             f"Trimmed incomplete trailing day {dropped['day']}: "
@@ -181,23 +185,40 @@ def trim_and_validate(rows: list[dict]) -> list[dict]:
     if rows[0]["day"] != "2026-01-01":
         raise RuntimeError(f"DQ FAIL: first day is {rows[0]['day']}, expected 2026-01-01")
 
-    expected_count = (rows[-1]["date"] - rows[0]["date"]).days + 1
     actual_dates = {r["date"] for r in rows}
-    if len(actual_dates) != len(rows) or len(actual_dates) != expected_count:
-        raise RuntimeError(
-            f"DQ FAIL: calendar gap or duplicate detected "
-            f"(rows={len(rows)}, unique={len(actual_dates)}, span={expected_count})"
-        )
+    if len(actual_dates) != len(rows):
+        raise RuntimeError(f"DQ FAIL: duplicate dates detected (rows={len(rows)}, unique={len(actual_dates)})")
+
+    span = (rows[-1]["date"] - rows[0]["date"]).days + 1
+    expected_dates = {rows[0]["date"] + dt.timedelta(days=i) for i in range(span)}
+    missing_dates = sorted(expected_dates - actual_dates)
+    unexpected_missing = [d for d in missing_dates if not is_holiday_relaxed(d)]
+    if unexpected_missing:
+        sample = ", ".join(d.isoformat() for d in unexpected_missing[:5])
+        raise RuntimeError(f"DQ FAIL: calendar gap(s) detected: {sample}")
+    if missing_dates:
+        print("Note: holiday gap(s) allowed: " + ", ".join(d.isoformat() for d in missing_dates))
 
     by_ym: dict[str, Decimal] = defaultdict(Decimal)
     for r in rows:
         diff = abs((r["revenue_fuji"] + r["revenue_sakura"]) - r["revenue_total"])
         if diff > Decimal("0.01"):
             raise RuntimeError(f"DQ FAIL: Fuji + Sakura != Total on {r['day']} (diff={diff})")
-        if r["points_cnt"] < 20:
-            raise RuntimeError(f"DQ FAIL: too few points on {r['day']}: {r['points_cnt']}")
-        if r["revenue_total"] < Decimal("1000000"):
-            raise RuntimeError(f"DQ FAIL: suspiciously low revenue on {r['day']}: {r['revenue_total']}")
+        if is_holiday_relaxed(r["date"]):
+            if r["points_cnt"] < 1:
+                raise RuntimeError(f"DQ FAIL: invalid points_cnt on holiday {r['day']}: {r['points_cnt']}")
+            if r["revenue_total"] < Decimal("0"):
+                raise RuntimeError(f"DQ FAIL: negative revenue on holiday {r['day']}: {r['revenue_total']}")
+            if r["points_cnt"] < 20 or r["revenue_total"] < Decimal("1000000"):
+                print(
+                    f"Note: holiday reduced activity allowed on {r['day']}: "
+                    f"points={r['points_cnt']}, revenue={r['revenue_total']:,.2f}"
+                )
+        else:
+            if r["points_cnt"] < 20:
+                raise RuntimeError(f"DQ FAIL: too few points on {r['day']}: {r['points_cnt']}")
+            if r["revenue_total"] < Decimal("1000000"):
+                raise RuntimeError(f"DQ FAIL: suspiciously low revenue on {r['day']}: {r['revenue_total']}")
         by_ym[r["day"][:7]] += r["revenue_total"]
 
     for ym, expected in CONTROL_MONTHS.items():
@@ -1529,7 +1550,7 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
 
     function renderKpis(idx, st) {{
       const unitTag = state.unit === 'ths' ? 'тыс. ₽' : 'млн ₽';
-      const wkndShare = (st.wknd / st.ytd * 100).toLocaleString('ru-RU', {{ minimumFractionDigits: 1, maximumFractionDigits: 1 }});
+      const wkndShare = st.ytd > 0 ? (st.wknd / st.ytd * 100).toLocaleString('ru-RU', {{ minimumFractionDigits: 1, maximumFractionDigits: 1 }}) : '0,0';
       const avgWknd = st.wkndCnt ? st.wknd / st.wkndCnt : 0;
       const avgWkdy = st.wkdyCnt ? st.wkdy / st.wkdyCnt : 0;
       const ratio = avgWkdy ? (avgWknd / avgWkdy).toLocaleString('ru-RU', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}) : '—';
@@ -1544,15 +1565,19 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
         : ('Единицы: млн ₽ (дни — ' + (state.contour === 'sakura' ? 3 : 2) + ' знака, итоги — ' + (state.contour === 'sakura' ? 2 : 1) + ' знак)');
       const rampsEl = document.getElementById('legend-ramps');
       if (state.heat === 'split') {{
+        const wdMinTxt = st.wkdyCnt ? fmtNum(st.wkdyMin, 'day') : '—';
+        const wdMaxTxt = st.wkdyCnt ? (fmtNum(st.wkdyP95, 'day') + ' (P95)') : '—';
+        const weMinTxt = st.wkndCnt ? fmtNum(st.wkndMin, 'day') : '—';
+        const weMaxTxt = st.wkndCnt ? (fmtNum(st.wkndP95, 'day') + ' (P95)') : '—';
         rampsEl.innerHTML =
           '<span class="ramp"><span class="ramp-tag ramp-tag-blue">Пн–Чт</span>' +
-            '<span>' + fmtNum(st.wkdyMin, 'day') + '</span>' +
+            '<span>' + wdMinTxt + '</span>' +
             '<span class="ramp-box ramp-blue" aria-hidden="true"></span>' +
-            '<span>' + fmtNum(st.wkdyP95, 'day') + ' (P95)</span></span>' +
+            '<span>' + wdMaxTxt + '</span></span>' +
           '<span class="ramp"><span class="ramp-tag ramp-tag-amber">Пт–Вс</span>' +
-            '<span>' + fmtNum(st.wkndMin, 'day') + '</span>' +
+            '<span>' + weMinTxt + '</span>' +
             '<span class="ramp-box ramp-amber" aria-hidden="true"></span>' +
-            '<span>' + fmtNum(st.wkndP95, 'day') + ' (P95)</span></span>';
+            '<span>' + weMaxTxt + '</span></span>';
       }} else {{
         rampsEl.innerHTML =
           '<span class="ramp"><span>' + fmtNum(st.vMin, 'day') + ' ' + unitTag + '</span>' +
@@ -1868,7 +1893,7 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
         sHead += '<th>' + DOW_FULL[d] + '</th>';
         sTot += '<td title="' + esc(fmtRub(st.dowTot[d])) + '">' + fmtNum(st.dowTot[d], 'tot') + '</td>';
         sAvg += '<td title="' + esc(st.dowCnt[d] + ' дн.') + '">' + (st.dowCnt[d] ? fmtNum(st.dowTot[d] / st.dowCnt[d], 'day') : '—') + '</td>';
-        sShr += '<td>' + (st.dowTot[d] / st.ytd * 100).toLocaleString('ru-RU', {{ minimumFractionDigits: 1, maximumFractionDigits: 1 }}) + '%</td>';
+        sShr += '<td>' + (st.ytd > 0 ? (st.dowTot[d] / st.ytd * 100).toLocaleString('ru-RU', {{ minimumFractionDigits: 1, maximumFractionDigits: 1 }}) : '0,0') + '%</td>';
       }}
       sHead += '<th class="tot-s">Тотал ' + idx.year + '</th>';
       sTot += '<td class="tot-s" title="' + esc(fmtRub(st.ytd)) + '">' + fmtNum(st.ytd, 'tot') + '</td>';
@@ -1924,7 +1949,7 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
         }}
         const dy = st.dowTot[d];
         const da = st.dowCnt[d] ? dy / st.dowCnt[d] : 0;
-        const ds = (dy / st.ytd * 100).toLocaleString('ru-RU', {{ minimumFractionDigits: 1, maximumFractionDigits: 1 }}) + '%';
+        const ds = (st.ytd > 0 ? (dy / st.ytd * 100).toLocaleString('ru-RU', {{ minimumFractionDigits: 1, maximumFractionDigits: 1 }}) : '0,0') + '%';
         body += '<td class="ytd" title="' + esc(fmtRub(dy)) + '">' + fmtNum(dy, 'tot') + '</td>';
         body += '<td class="m-tot" title="' + esc(fmtRub(da)) + '">' + fmtNum(da, 'day') + '</td>';
         body += '<td class="m-tot">' + ds + '</td></tr>';
