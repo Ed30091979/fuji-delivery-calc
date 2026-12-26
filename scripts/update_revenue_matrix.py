@@ -239,7 +239,7 @@ def trim_and_validate(rows: list[dict]) -> list[dict]:
     return rows
 
 
-def build_payload(rows: list[dict]) -> dict:
+def build_payload(rows: list[dict], source_note: str | None = None) -> dict:
     updated_samara = dt.datetime.now(SAMARA_TZ).strftime("%d.%m.%Y %H:%M")
     compact_rows = [
         [
@@ -263,7 +263,7 @@ def build_payload(rows: list[dict]) -> dict:
             "last_day": rows[-1]["day"],
             "days": len(rows),
             "updated_samara": updated_samara,
-            "source": "PostgreSQL fuji_new (public.orders)",
+            "source": source_note or "PostgreSQL fuji_new (public.orders)",
         },
         "rows": compact_rows,
     }
@@ -305,6 +305,14 @@ def read_existing_digest(html_path: Path) -> str | None:
     return m.group(1) if m else None
 
 
+def read_existing_days(html_path: Path) -> int | None:
+    if not html_path.exists():
+        return None
+    text = html_path.read_text(encoding="utf-8", errors="ignore")
+    m = re.search(r'<meta\s+name="data-days"\s+content="(\d+)"', text)
+    return int(m.group(1)) if m else None
+
+
 def render_placeholder_html() -> str:
     return """<!doctype html>
 <html lang="ru">
@@ -336,7 +344,7 @@ def render_placeholder_html() -> str:
 """
 
 
-def render_encrypted_html(enc_obj: dict, digest: str) -> str:
+def render_encrypted_html(enc_obj: dict, digest: str, days_count: int) -> str:
     enc_json = json.dumps(enc_obj, separators=(",", ":"))
     return f"""<!doctype html>
 <html lang="ru">
@@ -345,6 +353,7 @@ def render_encrypted_html(enc_obj: dict, digest: str) -> str:
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="data-digest" content="{digest}">
+<meta name="data-days" content="{days_count}">
 <title>Фуджи — матрица выручки после скидок</title>
 <style>
   :root {{
@@ -2055,7 +2064,8 @@ def main() -> int:
     parser.add_argument("--from-csv", type=Path, help="Read daily rows from local CSV instead of PostgreSQL.")
     parser.add_argument("--out", type=Path, help="Output HTML path (defaults to OUT_HTML env or revenue-matrix-2026.html).")
     parser.add_argument("--placeholder", action="store_true", help="Write clean placeholder HTML without secrets/data.")
-    parser.add_argument("--force", action="store_true", help="Rewrite output even if digest matches.")
+    parser.add_argument("--force", action="store_true", help="Rewrite output even if digest matches or day count drops.")
+    parser.add_argument("--source-note", type=str, help="Override metadata source note shown in report footer.")
     args = parser.parse_args()
 
     out_path = args.out or Path(os.environ.get("OUT_HTML", "revenue-matrix-2026.html"))
@@ -2072,7 +2082,16 @@ def main() -> int:
 
     rows = load_from_csv(args.from_csv) if args.from_csv else fetch_from_pg()
     rows = trim_and_validate(rows)
-    payload = build_payload(rows)
+
+    existing_days = read_existing_days(out_path)
+    if not args.force and existing_days is not None and len(rows) < existing_days:
+        print(
+            f"SKIP: fetched {len(rows)} days < existing {existing_days} days — "
+            f"refusing to downgrade newer report."
+        )
+        return 0
+
+    payload = build_payload(rows, source_note=args.source_note)
     canonical = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     # Exclude updated_samara timestamp from digest so backup cron runs don't churn commits when data is unchanged
     digest_basis = json.dumps(
@@ -2088,9 +2107,9 @@ def main() -> int:
         return 0
 
     enc_obj = encrypt_payload(canonical, report_password)
-    html = render_encrypted_html(enc_obj, digest)
+    html = render_encrypted_html(enc_obj, digest, len(rows))
     out_path.write_text(html, encoding="utf-8")
-    print(f"WROTE encrypted HTML: {out_path} ({out_path.stat().st_size:,} bytes, digest={digest[:12]}...)")
+    print(f"WROTE encrypted HTML: {out_path} ({out_path.stat().st_size:,} bytes, days={len(rows)}, digest={digest[:12]}...)")
     return 0
 
 
