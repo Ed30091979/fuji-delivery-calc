@@ -2,10 +2,14 @@ name: Update Fuji Revenue Matrix
 
 on:
   schedule:
-    # 08:35 Samara (UTC+4) daily, after 08:05 iiko load chain
-    - cron: '35 4 * * *'
-    # 10:15 Samara backup retry in case morning load finished late
-    - cron: '15 6 * * *'
+    # 08:37 Samara (UTC+4) daily, after 08:05 iiko load chain
+    - cron: '37 4 * * *'
+    # 10:17 Samara backup retry
+    - cron: '17 6 * * *'
+    # 12:47 Samara midday safety net (catches late/manual DB loads; no-op if unchanged)
+    - cron: '47 8 * * *'
+    # One-off cron verification test on 26 Dec at 12:07 Samara (08:07 UTC)
+    - cron: '7 8 26 12 *'
   workflow_dispatch:
 
 permissions:
