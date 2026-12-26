@@ -8,8 +8,12 @@ on:
     - cron: '17 6 * * *'
     # 12:47 Samara midday safety net (catches late/manual DB loads; no-op if unchanged)
     - cron: '47 8 * * *'
-    # One-off cron verification test on 26 Dec at 12:07 Samara (08:07 UTC)
-    - cron: '7 8 26 12 *'
+    # One-off cron verification test on 26 Dec at 14:07 Samara (10:07 UTC)
+    - cron: '7 10 26 12 *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/update-revenue-matrix.yml'
   workflow_dispatch:
 
 permissions:
