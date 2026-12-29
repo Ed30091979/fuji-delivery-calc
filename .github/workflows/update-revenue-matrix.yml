@@ -13,6 +13,12 @@ on:
     paths:
       - '.github/workflows/update-revenue-matrix.yml'
   workflow_dispatch:
+    inputs:
+      test_iiko:
+        description: 'Test read-only iikoChain fallback connectivity without changing HTML'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -71,8 +77,19 @@ jobs:
           FUJI_PG_PASSWORD: ${{ secrets.FUJI_PG_PASSWORD }}
           FUJI_PG_SSLMODE: ${{ secrets.FUJI_PG_SSLMODE }}
           REPORT_PASSWORD: ${{ secrets.REPORT_PASSWORD }}
+          IIKO_FUJI_URL: ${{ secrets.IIKO_FUJI_URL }}
+          IIKO_FUJI_LOGIN: ${{ secrets.IIKO_FUJI_LOGIN }}
+          IIKO_FUJI_PASSWORD: ${{ secrets.IIKO_FUJI_PASSWORD }}
+          IIKO_SAKURA_URL: ${{ secrets.IIKO_SAKURA_URL }}
+          IIKO_SAKURA_LOGIN: ${{ secrets.IIKO_SAKURA_LOGIN }}
+          IIKO_SAKURA_PASSWORD: ${{ secrets.IIKO_SAKURA_PASSWORD }}
           OUT_HTML: revenue-matrix-2026.html
-        run: python scripts/update_revenue_matrix.py
+        run: |
+          if [ "${{ inputs.test_iiko }}" = "true" ]; then
+            python scripts/update_revenue_matrix.py --test-iiko-fallback
+          else
+            python scripts/update_revenue_matrix.py
+          fi
 
       - name: Commit and push updated matrix
         run: |

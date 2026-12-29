@@ -16,6 +16,9 @@ import json
 import os
 import re
 import sys
+import urllib.error
+import urllib.parse
+import urllib.request
 from collections import defaultdict
 from decimal import Decimal
 from pathlib import Path
@@ -311,6 +314,290 @@ def read_existing_days(html_path: Path) -> int | None:
     text = html_path.read_text(encoding="utf-8", errors="ignore")
     m = re.search(r'<meta\s+name="data-days"\s+content="(\d+)"', text)
     return int(m.group(1)) if m else None
+
+
+def decrypt_existing_rows(html_path: Path, password: str) -> list[dict] | None:
+    if not html_path.exists():
+        return None
+    try:
+        text = html_path.read_text(encoding="utf-8", errors="ignore")
+        m = re.search(r"const\s+ENC_PAYLOAD\s*=\s*(\{.*?\});", text)
+        if not m:
+            return None
+        enc = json.loads(m.group(1))
+        kdf = PBKDF2HMAC(
+            algorithm=hashes.SHA256(),
+            length=32,
+            salt=base64.b64decode(enc["salt"]),
+            iterations=int(enc["iter"]),
+        )
+        key = kdf.derive(password.encode("utf-8"))
+        pt = AESGCM(key).decrypt(
+            base64.b64decode(enc["iv"]),
+            base64.b64decode(enc["ct"]),
+            None,
+        )
+        payload = json.loads(pt.decode("utf-8"))
+        out: list[dict] = []
+        for item in payload.get("rows", []):
+            day_str, cal_y, m_num, iso_y, iso_w, iso_d, rev_tot, rev_fj, rev_sk, checks, pts = item
+            d = dt.date.fromisoformat(day_str)
+            out.append(
+                {
+                    "day": day_str,
+                    "date": d,
+                    "cal_year": int(cal_y),
+                    "month_num": int(m_num),
+                    "iso_year": int(iso_y),
+                    "iso_week": int(iso_w),
+                    "iso_dow": int(iso_d),
+                    "revenue_total": Decimal(str(rev_tot)).quantize(Decimal("0.01")),
+                    "revenue_fuji": Decimal(str(rev_fj)).quantize(Decimal("0.01")),
+                    "revenue_sakura": Decimal(str(rev_sk)).quantize(Decimal("0.01")),
+                    "checks_total": int(checks),
+                    "points_cnt": int(pts),
+                    "open_checks": 0,
+                }
+            )
+        return out if out else None
+    except Exception as exc:
+        print(f"WARN: could not decrypt existing HTML cache: {exc.__class__.__name__}")
+        return None
+
+
+IIKO_RECON_TOLERANCE = Decimal("500.00")
+
+
+def _redact(text: str, secrets: tuple[str, ...]) -> str:
+    for s in secrets:
+        if s:
+            text = text.replace(s, "[redacted]")
+    return text[:400]
+
+
+def resolve_iiko_env(prefix: str) -> tuple[str, str, str] | None:
+    url = os.environ.get(f"{prefix}_URL", "").strip().rstrip("/")
+    login = os.environ.get(f"{prefix}_LOGIN", "").strip()
+    pass_sha1 = os.environ.get(f"{prefix}_PASS_SHA1", "").strip().lower()
+    password = os.environ.get(f"{prefix}_PASSWORD", "").strip()
+    if not url or not login:
+        return None
+    if re.fullmatch(r"[0-9a-f]{40}", pass_sha1):
+        sha1 = pass_sha1
+    elif password:
+        sha1 = hashlib.sha1(password.encode("utf-8")).hexdigest()
+    else:
+        return None
+    return url, login, sha1
+
+
+def fetch_iiko_sales_daily(
+    base_url: str, login: str, pass_sha1: str, date_from: dt.date, date_to: dt.date
+) -> dict[str, dict]:
+    base_url = base_url.rstrip("/")
+    secrets = (pass_sha1,)
+    auth_qs = urllib.parse.urlencode({"login": login, "pass": pass_sha1})
+    auth_url = f"{base_url}/resto/api/auth?{auth_qs}"
+    key = ""
+    try:
+        req = urllib.request.Request(auth_url, method="GET")
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            key = resp.read().decode("utf-8", errors="replace").strip()
+    except urllib.error.HTTPError as exc:
+        body = _redact(exc.read().decode("utf-8", errors="replace"), secrets)
+        raise RuntimeError(f"iiko auth HTTP {exc.code}: {body}") from None
+    except Exception as exc:
+        raise RuntimeError(f"iiko auth error: {_redact(str(exc), secrets)}") from None
+
+    if not key:
+        raise RuntimeError("iiko auth returned empty session key")
+    secrets = (pass_sha1, key)
+
+    try:
+        olap_cfg = {
+            "reportType": "SALES",
+            "buildSummary": False,
+            "groupByRowFields": ["OpenDate.Typed", "Department"],
+            "groupByColFields": [],
+            "aggregateFields": ["DishDiscountSumInt", "UniqOrderId"],
+            "filters": {
+                "OpenDate.Typed": {
+                    "filterType": "DateRange",
+                    "periodType": "CUSTOM",
+                    "from": date_from.isoformat(),
+                    "to": date_to.isoformat(),
+                    "includeLow": True,
+                    "includeHigh": True,
+                },
+                "DeletedWithWriteoff": {"filterType": "IncludeValues", "values": ["NOT_DELETED"]},
+                "OrderDeleted": {"filterType": "IncludeValues", "values": ["NOT_DELETED"]},
+            },
+        }
+        olap_url = f"{base_url}/resto/api/v2/reports/olap?{urllib.parse.urlencode({'key': key})}"
+        req = urllib.request.Request(
+            olap_url,
+            data=json.dumps(olap_cfg).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Accept": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                raw = json.loads(resp.read().decode("utf-8", errors="replace"))
+        except urllib.error.HTTPError as exc:
+            body = _redact(exc.read().decode("utf-8", errors="replace"), secrets)
+            raise RuntimeError(f"iiko OLAP HTTP {exc.code}: {body}") from None
+        except Exception as exc:
+            raise RuntimeError(f"iiko OLAP error: {_redact(str(exc), secrets)}") from None
+    finally:
+        try:
+            logout_url = f"{base_url}/resto/api/logout?{urllib.parse.urlencode({'key': key})}"
+            with urllib.request.urlopen(urllib.request.Request(logout_url, method="GET"), timeout=20):
+                pass
+        except Exception:
+            pass
+
+    data_rows = raw.get("data", []) if isinstance(raw, dict) else []
+    agg: dict[str, dict] = {}
+    for item in data_rows:
+        day_str = str(item.get("OpenDate.Typed", ""))[:10]
+        if not day_str:
+            continue
+        dept = str(item.get("Department", "")).strip()
+        rev = Decimal(str(item.get("DishDiscountSumInt") or 0))
+        chk = int(round(float(item.get("UniqOrderId") or 0)))
+        if rev <= 0:
+            continue
+        slot = agg.setdefault(day_str, {"rev": Decimal("0"), "checks": 0, "depts": set()})
+        slot["rev"] += rev
+        slot["checks"] += chk
+        if dept:
+            slot["depts"].add(dept)
+
+    return {
+        k: {
+            "rev": v["rev"].quantize(Decimal("0.01")),
+            "checks": int(v["checks"]),
+            "points": len(v["depts"]),
+        }
+        for k, v in agg.items()
+    }
+
+
+def trim_incomplete_trailing(rows: list[dict]) -> list[dict]:
+    rows = sorted(rows, key=lambda r: r["date"])
+    while rows and (
+        rows[-1]["open_checks"] > 0
+        or (not is_holiday_relaxed(rows[-1]["date"]) and rows[-1]["points_cnt"] < 20)
+    ):
+        dropped = rows.pop()
+        print(
+            f"Trimmed incomplete trailing day {dropped['day']}: "
+            f"points={dropped['points_cnt']}, open_checks={dropped['open_checks']}"
+        )
+    return rows
+
+
+def backfill_from_iiko(
+    rows: list[dict], target_last_day: dt.date, pg_ok: bool
+) -> tuple[list[dict], str | None]:
+    if not rows:
+        return rows, None
+    last_date = rows[-1]["date"]
+    gap_days = (target_last_day - last_date).days
+    if gap_days < 1:
+        return rows, None
+    if gap_days > 7:
+        print(f"iikoChain fallback skipped: gap too large ({gap_days} days, max 7).")
+        return rows, None
+
+    fuji_cfg = resolve_iiko_env("IIKO_FUJI")
+    sakura_cfg = resolve_iiko_env("IIKO_SAKURA")
+    missing = [name for name, cfg in (("IIKO_FUJI", fuji_cfg), ("IIKO_SAKURA", sakura_cfg)) if cfg is None]
+    if missing:
+        print(f"iikoChain fallback skipped: missing credentials for {', '.join(missing)}.")
+        return rows, None
+
+    assert fuji_cfg is not None and sakura_cfg is not None
+    recon_day = last_date
+    print(f"iikoChain fallback triggered: fetching {recon_day}..{target_last_day} (Fuji + Sakura)")
+    try:
+        fuji_data = fetch_iiko_sales_daily(fuji_cfg[0], fuji_cfg[1], fuji_cfg[2], recon_day, target_last_day)
+        sakura_data = fetch_iiko_sales_daily(sakura_cfg[0], sakura_cfg[1], sakura_cfg[2], recon_day, target_last_day)
+    except Exception as exc:
+        print(f"WARN: iikoChain fallback fetch failed: {exc}")
+        return rows, None
+
+    fuji_recon = fuji_data.get(recon_day.isoformat(), {"rev": Decimal("0")})["rev"]
+    sakura_recon = sakura_data.get(recon_day.isoformat(), {"rev": Decimal("0")})["rev"]
+    fuji_diff = fuji_recon - rows[-1]["revenue_fuji"]
+    sakura_diff = sakura_recon - rows[-1]["revenue_sakura"]
+    print(
+        f"iiko recon {recon_day}: fuji_diff={fuji_diff:,.2f} "
+        f"(api={fuji_recon:,.2f} vs base={rows[-1]['revenue_fuji']:,.2f}) | "
+        f"sakura_diff={sakura_diff:,.2f} "
+        f"(api={sakura_recon:,.2f} vs base={rows[-1]['revenue_sakura']:,.2f})"
+    )
+    if abs(fuji_diff) > IIKO_RECON_TOLERANCE or abs(sakura_diff) > IIKO_RECON_TOLERANCE:
+        print(f"WARN: iikoChain fallback aborted — recon diff exceeds {IIKO_RECON_TOLERANCE} RUB.")
+        return rows, None
+
+    appended: list[dict] = []
+    for offset in range(1, gap_days + 1):
+        d = recon_day + dt.timedelta(days=offset)
+        ds = d.isoformat()
+        fj = fuji_data.get(ds)
+        sk = sakura_data.get(ds)
+        fj_rev = fj["rev"] if fj else Decimal("0.00")
+        sk_rev = sk["rev"] if sk else Decimal("0.00")
+        fj_pts = fj["points"] if fj else 0
+        fj_chk = fj["checks"] if fj else 0
+        sk_chk = sk["checks"] if sk else 0
+        total = (fj_rev + sk_rev).quantize(Decimal("0.01"))
+        if is_holiday_relaxed(d):
+            if fj_pts == 0 and total == 0:
+                print(f"Note: iikoChain shows holiday closed on {ds}; skipping.")
+                continue
+        else:
+            if fj_pts < 20 or total < Decimal("1000000"):
+                print(
+                    f"WARN: iikoChain incomplete data on {ds} (fuji_points={fj_pts}, total={total:,.2f}); "
+                    f"stopping backfill."
+                )
+                break
+        iso = d.isocalendar()
+        appended.append(
+            {
+                "day": ds,
+                "date": d,
+                "cal_year": d.year,
+                "month_num": d.month,
+                "iso_year": int(iso.year),
+                "iso_week": int(iso.week),
+                "iso_dow": int(iso.weekday),
+                "revenue_total": total,
+                "revenue_fuji": fj_rev,
+                "revenue_sakura": sk_rev,
+                "checks_total": fj_chk + sk_chk,
+                "points_cnt": fj_pts,
+                "open_checks": 0,
+            }
+        )
+
+    if not appended:
+        return rows, None
+
+    prefix_note = (
+        f"PostgreSQL fuji_new (по {last_date.strftime('%d.%m')})"
+        if pg_ok
+        else f"Кэш отчёта (по {last_date.strftime('%d.%m')})"
+    )
+    if len(appended) == 1:
+        dates_label = appended[0]["date"].strftime("%d.%m")
+    else:
+        dates_label = f"{appended[0]['date'].strftime('%d.%m')}–{appended[-1]['date'].strftime('%d.%m')}"
+    source_note = f"{prefix_note} + резерв iikoChain API (Фуджи + Сакура) за {dates_label}"
+    print(f"iikoChain fallback appended {len(appended)} day(s): {dates_label}")
+    return rows + appended, source_note
 
 
 def render_placeholder_html() -> str:
@@ -2066,6 +2353,11 @@ def main() -> int:
     parser.add_argument("--placeholder", action="store_true", help="Write clean placeholder HTML without secrets/data.")
     parser.add_argument("--force", action="store_true", help="Rewrite output even if digest matches or day count drops.")
     parser.add_argument("--source-note", type=str, help="Override metadata source note shown in report footer.")
+    parser.add_argument(
+        "--test-iiko-fallback",
+        action="store_true",
+        help="Verify configured read-only iikoChain contours against latest fuji_new day without modifying HTML.",
+    )
     args = parser.parse_args()
 
     out_path = args.out or Path(os.environ.get("OUT_HTML", "revenue-matrix-2026.html"))
@@ -2076,11 +2368,56 @@ def main() -> int:
         print(f"Wrote placeholder HTML: {out_path}")
         return 0
 
+    if args.test_iiko_fallback:
+        rows = load_from_csv(args.from_csv) if args.from_csv else fetch_from_pg()
+        rows = trim_and_validate(rows)
+        check_day = rows[-1]["date"]
+        ds = check_day.isoformat()
+        print(f"Testing iikoChain fallback reconciliation on {ds}")
+        for prefix, field in (("IIKO_FUJI", "revenue_fuji"), ("IIKO_SAKURA", "revenue_sakura")):
+            cfg = resolve_iiko_env(prefix)
+            if cfg is None:
+                print(f"SKIP {prefix}: secrets not configured yet")
+                continue
+            data = fetch_iiko_sales_daily(cfg[0], cfg[1], cfg[2], check_day, check_day)
+            info = data.get(ds, {"rev": Decimal("0.00"), "checks": 0, "points": 0})
+            expected = rows[-1][field]
+            diff = info["rev"] - expected
+            print(
+                f"{prefix} {ds}: actual={info['rev']:,.2f} | expected={expected:,.2f} | "
+                f"diff={diff:,.2f} | points={info['points']} | checks={info['checks']}"
+            )
+            if abs(diff) > IIKO_RECON_TOLERANCE:
+                raise RuntimeError(
+                    f"iikoChain reconciliation FAIL for {prefix} on {ds}: diff={diff:,.2f} > {IIKO_RECON_TOLERANCE}"
+                )
+        return 0
+
     report_password = require_env("REPORT_PASSWORD")
     if len(report_password) < 6:
         raise RuntimeError("REPORT_PASSWORD must be at least 6 characters long.")
 
-    rows = load_from_csv(args.from_csv) if args.from_csv else fetch_from_pg()
+    pg_ok = True
+    if args.from_csv:
+        rows = load_from_csv(args.from_csv)
+    else:
+        try:
+            rows = fetch_from_pg()
+        except Exception as pg_err:
+            cached = decrypt_existing_rows(out_path, report_password)
+            if cached is None:
+                raise
+            pg_ok = False
+            print(f"WARN: PostgreSQL unavailable ({pg_err}); using encrypted HTML cache ({len(cached)} days).")
+            rows = cached
+
+    rows = trim_incomplete_trailing(rows)
+    auto_source_note: str | None = None
+    if not args.from_csv and not args.source_note:
+        target_last_day = dt.datetime.now(SAMARA_TZ).date() - dt.timedelta(days=1)
+        if rows and rows[-1]["date"] < target_last_day:
+            rows, auto_source_note = backfill_from_iiko(rows, target_last_day, pg_ok)
+
     rows = trim_and_validate(rows)
 
     existing_days = read_existing_days(out_path)
@@ -2091,11 +2428,16 @@ def main() -> int:
         )
         return 0
 
-    payload = build_payload(rows, source_note=args.source_note)
+    payload = build_payload(rows, source_note=args.source_note or auto_source_note)
     canonical = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     # Exclude updated_samara timestamp from digest so backup cron runs don't churn commits when data is unchanged
     digest_basis = json.dumps(
-        {"first_day": payload["meta"]["first_day"], "last_day": payload["meta"]["last_day"], "rows": payload["rows"]},
+        {
+            "first_day": payload["meta"]["first_day"],
+            "last_day": payload["meta"]["last_day"],
+            "source": payload["meta"]["source"],
+            "rows": payload["rows"],
+        },
         ensure_ascii=False,
         separators=(",", ":"),
     ).encode("utf-8")
