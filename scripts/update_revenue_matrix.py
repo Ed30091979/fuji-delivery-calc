@@ -28,7 +28,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
-TEMPLATE_VERSION = "fuji-matrix-enc-v3"
+TEMPLATE_VERSION = "fuji-matrix-enc-v4"
 PBKDF2_ITERATIONS = 600_000
 SAMARA_TZ = ZoneInfo("Europe/Samara")
 
@@ -1481,6 +1481,7 @@ def render_encrypted_html(enc_obj: dict, digest: str, days_count: int) -> str:
         <button type="button" class="seg-btn active" data-heat="split">Будни / Пт–Вс</button>
         <button type="button" class="seg-btn" data-heat="single">Общая</button>
       </div>
+      <a class="logout-btn" href="revenue-today.html" style="text-decoration:none" title="Онлайн-пульс выручки за сегодня из iikoChain">⚡ Пульс сегодня</a>
       <button type="button" class="logout-btn" id="logout-btn" title="Очистить сохранённый пароль и заблокировать экран">Выйти</button>
     </div>
   </header>
@@ -1753,9 +1754,15 @@ def render_encrypted_html(enc_obj: dict, digest: str, days_count: int) -> str:
       const lastRow = data[data.length - 1];
       const lastWk = weekKey(lastRow);
       const monthPartial = {{}};
+      const metaLastY = Number(META.last_day.slice(0, 4));
+      const metaLastM = Number(META.last_day.slice(5, 7));
       for (const m of activeMonths) {{
         const daysHave = monthWeeks[m].reduce((s, wk) => s + ((segDates.get(m + '-' + wk) || []).length), 0);
-        monthPartial[m] = daysHave < daysInMonth(year, m);
+        if (year < metaLastY || (year === metaLastY && m < metaLastM)) {{
+          monthPartial[m] = false;
+        }} else {{
+          monthPartial[m] = daysHave < daysInMonth(year, m);
+        }}
       }}
       const lastWeekPartial = (weekDates.get(lastWk) || []).length < 7;
 
@@ -1888,8 +1895,9 @@ def render_encrypted_html(enc_obj: dict, digest: str, days_count: int) -> str:
         ? ('ср./день: ' + fmtNum(st.monthTot[st.lastM] / st.monthCnt[st.lastM], 'day') + ' · ' + lastWLbl + ' по ' + DOW[idx.data[idx.data.length - 1][5]] + ' ' + fmtDateRu(idx.lastDay).slice(0, 5))
         : ('ср./день: ' + fmtNum(st.monthTot[st.lastM] / st.monthCnt[st.lastM], 'day') + ' · полный месяц');
 
-      const fullLbl = st.fullMCnt > 0
-        ? ('Полные месяцы (' + MONTHS_SHORT[idx.activeMonths[0]] + (st.fullMCnt > 1 ? '–' + MONTHS_SHORT[idx.activeMonths[st.fullMCnt - 1]] : '') + ')')
+      const fullMonths = idx.activeMonths.filter(m => !idx.monthPartial[m]);
+      const fullLbl = fullMonths.length > 0
+        ? ('Полные месяцы (' + MONTHS_SHORT[fullMonths[0]] + (fullMonths.length > 1 ? '–' + MONTHS_SHORT[fullMonths[fullMonths.length - 1]] : '') + ')')
         : 'Полные месяцы';
       const fullVal = st.fullMCnt > 0 ? (fmtNum(st.fullM, 'kpi') + ' ' + unitTag) : '—';
       const fullSub = st.fullMCnt > 0
