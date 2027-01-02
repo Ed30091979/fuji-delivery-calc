@@ -55,9 +55,9 @@ jobs:
           python-version: '3.12'
 
       - name: Install dependencies
-        run: pip install --no-cache-dir "cryptography"
+        run: pip install --no-cache-dir "psycopg[binary]" "cryptography"
 
-      - name: Fetch intraday iikoChain data and rebuild encrypted pulse HTML
+      - name: Fetch intraday iikoChain + deliveries data and rebuild encrypted pulse HTML
         env:
           REPORT_PASSWORD: ${{ secrets.REPORT_PASSWORD }}
           IIKO_FUJI_URL: ${{ secrets.IIKO_FUJI_URL }}
@@ -66,6 +66,12 @@ jobs:
           IIKO_SAKURA_URL: ${{ secrets.IIKO_SAKURA_URL }}
           IIKO_SAKURA_LOGIN: ${{ secrets.IIKO_SAKURA_LOGIN }}
           IIKO_SAKURA_PASSWORD: ${{ secrets.IIKO_SAKURA_PASSWORD }}
+          FUJI_PG_HOST: ${{ secrets.FUJI_PG_HOST }}
+          FUJI_PG_PORT: ${{ secrets.FUJI_PG_PORT }}
+          FUJI_PG_DB: ${{ secrets.FUJI_PG_DB }}
+          FUJI_PG_USER: ${{ secrets.FUJI_PG_USER }}
+          FUJI_PG_PASSWORD: ${{ secrets.FUJI_PG_PASSWORD }}
+          FUJI_PG_SSLMODE: ${{ secrets.FUJI_PG_SSLMODE }}
           OUT_HTML: revenue-today.html
         run: |
           if [ "${{ inputs.force }}" = "true" ]; then
