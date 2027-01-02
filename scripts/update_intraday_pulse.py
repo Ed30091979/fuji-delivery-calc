@@ -33,7 +33,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
-TEMPLATE_VERSION = "fuji-pulse-enc-v2"
+TEMPLATE_VERSION = "fuji-pulse-enc-v2.1"
 PBKDF2_ITERATIONS = 600_000
 SAMARA_TZ = ZoneInfo("Europe/Samara")
 MIN_REFRESH_INTERVAL_SEC = 240  # 4 minutes guard against burst triggers
@@ -656,15 +656,21 @@ def aggregate_day_v2(all_rows: list[dict], day_str: str, in_work_rows: list[dict
                     slot["so_sakura"][r["s_open"]] += r["rev"]
 
             if not is_storned:
-                slot["checks"] += r["checks"]
                 if c_key == "fuji":
                     slot["checks_fuji"] += r["checks"]
+                    slot["checks"] += r["checks"]
+                    if r["s_close"]:
+                        slot["sc_chk"][r["s_close"]] += r["checks"]
+                    if r["s_open"]:
+                        slot["so_chk"][r["s_open"]] += r["checks"]
                 else:
                     slot["checks_sakura"] += r["checks"]
-                if r["s_close"]:
-                    slot["sc_chk"][r["s_close"]] += r["checks"]
-                if r["s_open"]:
-                    slot["so_chk"][r["s_open"]] += r["checks"]
+                    if target_map is split:
+                        slot["checks"] += r["checks"]
+                        if r["s_close"]:
+                            slot["sc_chk"][r["s_close"]] += r["checks"]
+                        if r["s_open"]:
+                            slot["so_chk"][r["s_open"]] += r["checks"]
 
         for sk in ("total", c_key):
             b = summary[sk]
@@ -679,7 +685,7 @@ def aggregate_day_v2(all_rows: list[dict], day_str: str, in_work_rows: list[dict
                 b["sc"][r["s_close"]][0] += r["rev"]
             if r["s_open"]:
                 b["so"][r["s_open"]][0] += r["rev"]
-            if not is_storned:
+            if not is_storned and (sk != "total" or c_key == "fuji"):
                 b["checks"] += r["checks"]
                 b["ch"][r["channel"]][1] += r["checks"]
                 b["ot"][r["order_type"]][1] += r["checks"]
@@ -1266,7 +1272,7 @@ def render_encrypted_html(enc_obj: dict, digest: str, updated_epoch: int) -> str
 
   <footer>
     <div id="footer-left"></div>
-    <div id="footer-right">Закрытые чеки: <code>iikoChain API</code> (Фуджи + Сакура) · В работе: <code>public.deliveries</code> (<code>fuji_new</code>, онлайн) · автопроверка каждые 2 мин</div>
+    <div id="footer-right">Закрытые чеки: <code>iikoChain API</code> (Фуджи + Сакура) · В работе: <code>public.deliveries</code> (<code>fuji_new</code>, онлайн) · Ср. чек сети = (Фуджи + Сакура) / чеки Фуджи · автопроверка каждые 2 мин</div>
   </footer>
 </main>
 
@@ -1579,7 +1585,9 @@ def render_encrypted_html(enc_obj: dict, digest: str, updated_epoch: int) -> str
         const bfVals = aggregatePtBuckets(p[slotField + 'f'], state.step);
         const bsVals = aggregatePtBuckets(p[slotField + 's'], state.step);
 
-        totClosed += pClosed; totWork += pWork; totWorkCnt += pWorkCnt; totChk += pChk;
+        totClosed += pClosed; totWork += pWork; totWorkCnt += pWorkCnt;
+        if (state.contour === 'sakura') totChk += pChk;
+        else if (p.c !== 'sakura') totChk += (state.pmode === 'merged' ? p.cf : pChk);
         if (p.c === 'sakura') {{ sClosed += p.rs || p.rev; sChk += p.cs || p.chk; }}
         else if (p.c === 'fuji') {{ fClosed += p.rf || p.rev; fWork += p.o_rev; fWorkCnt += p.o_cnt; fChk += p.cf || p.chk; }}
         else {{
@@ -1606,7 +1614,7 @@ def render_encrypted_html(enc_obj: dict, digest: str, updated_epoch: int) -> str
         '<th class="st-closed">Закрыто</th>' +
         '<th class="st-work">В работе</th>' +
         '<th class="st-tot">Всего</th>' +
-        '<th class="st-chk">Чеков</th>';
+        '<th class="st-chk" title="Закрытые чеки Фуджи (без дублирования баром Сакура). Ср. чек = (Фуджи + Сакура) / чеки Фуджи">Чеков</th>';
       for (const b of buckets) {{
         const isCur = isToday && b === curSlot;
         thead += '<th class="' + (isCur ? 'cur-col' : '') + '" title="' + esc(slotRangeLabel(b, state.step)) + '">' + b + '</th>';
@@ -1614,13 +1622,14 @@ def render_encrypted_html(enc_obj: dict, digest: str, updated_epoch: int) -> str
       thead += '</tr>';
 
       // Top pinned total row
+      const totAvgTip = totChk > 0 ? ('Закрытые чеки Фуджи · ср. чек (Ф+С)/Ф: ' + fmtRub(totClosed / totChk)) : '';
       let tbody = '<tr class="top-total">' +
         '<td class="st-idx">Σ</td>' +
         '<td class="st-name">ИТОГО (' + preparedPts.length + ')</td>' +
         '<td class="st-closed" title="' + esc(fmtRub(totClosed)) + '">' + fmtVal(totClosed) + '</td>' +
         '<td class="st-work" title="' + esc(fmtRub(totWork) + ' (' + totWorkCnt + ' зак.)') + '">' + (totWork > 0 ? (fmtVal(totWork) + '<span class="tiny-cnt">' + totWorkCnt + '</span>') : '—') + '</td>' +
         '<td class="st-tot" title="' + esc(fmtRub(totClosed + totWork)) + '">' + fmtVal(totClosed + totWork) + '</td>' +
-        '<td class="st-chk">' + fmtInt(totChk) + '</td>';
+        '<td class="st-chk" title="' + esc(totAvgTip) + '">' + fmtInt(totChk) + '</td>';
       for (const b of buckets) {{
         const v = totBucket[b] || 0;
         const isCur = isToday && b === curSlot;
@@ -1638,13 +1647,16 @@ def render_encrypted_html(enc_obj: dict, digest: str, updated_epoch: int) -> str
           .filter(([k]) => p.st[k])
           .map(([k, lbl]) => lbl + ' ' + p.st[k][1] + ' (' + fmtRub(p.st[k][0]) + ')').join(', ') : '';
 
+        const chkTip = item.pChk > 0
+          ? ('Закрытые чеки' + (p.c === 'both' ? ' Фуджи' : '') + ' · ср. чек' + (p.c === 'both' ? ' (Ф+С)/Ф' : '') + ': ' + fmtRub(item.pClosed / item.pChk) + (p.c === 'both' && p.cs > 0 ? (' · + чеков бара Сакура: ' + p.cs) : ''))
+          : '';
         tbody += '<tr class="pt-row">' +
           '<td class="st-idx">' + (idx + 1) + '</td>' +
           '<td class="st-name" title="' + esc(nameTip) + '"><b>' + esc(p.t) + '</b><span class="pill ' + pillCls + '">' + pillTxt + '</span></td>' +
           '<td class="st-closed" title="' + esc(fmtRub(item.pClosed)) + '">' + (item.pClosed > 0 ? fmtVal(item.pClosed) : '—') + '</td>' +
           '<td class="st-work" title="' + esc(stTip || fmtRub(item.pWork)) + '">' + (item.pWork > 0 ? (fmtVal(item.pWork) + '<span class="tiny-cnt">' + item.pWorkCnt + '</span>') : '—') + '</td>' +
           '<td class="st-tot" title="' + esc(fmtRub(item.pClosed + item.pWork)) + '">' + fmtVal(item.pClosed + item.pWork) + '</td>' +
-          '<td class="st-chk">' + (item.pChk > 0 ? fmtInt(item.pChk) : '—') + '</td>';
+          '<td class="st-chk" title="' + esc(chkTip) + '">' + (item.pChk > 0 ? fmtInt(item.pChk) : '—') + '</td>';
 
         for (const b of buckets) {{
           const v = item.bVals[b] || 0;
