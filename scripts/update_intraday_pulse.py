@@ -801,9 +801,9 @@ def encrypt_payload(canonical_json: bytes, password: str) -> dict:
 
 
 def verify_encryption_and_no_leak(html: str, password: str, dept_names: list[str]) -> None:
-    m = re.search(r"const\s+ENC_PAYLOAD\s*=\s*(\{.*?\});", html)
+    m = re.search(r"let\s+currentEnc\s*=\s*(\{.*?\});", html)
     if not m:
-        raise RuntimeError("Self-check FAIL: ENC_PAYLOAD not found in generated HTML")
+        raise RuntimeError("Self-check FAIL: currentEnc payload not found in generated HTML")
     enc = json.loads(m.group(1))
     kdf = PBKDF2HMAC(
         algorithm=hashes.SHA256(),
