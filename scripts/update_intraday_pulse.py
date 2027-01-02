@@ -36,7 +36,7 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 TEMPLATE_VERSION = "fuji-pulse-enc-v2"
 PBKDF2_ITERATIONS = 600_000
 SAMARA_TZ = ZoneInfo("Europe/Samara")
-MIN_REFRESH_INTERVAL_SEC = 600  # 10 minutes guard against burst triggers
+MIN_REFRESH_INTERVAL_SEC = 240  # 4 minutes guard against burst triggers
 
 # Operational day 30-min slot ordering: 09:00..23:30, then 00:00..08:30 (48 slots)
 OP_SLOT_ORDER = [
@@ -303,16 +303,44 @@ def map_pay_group(pay_combo: str) -> str:
     return "Безналичные"
 
 
+def _urlopen_with_retry(req_factory, timeout: int, retries: int = 3, delays: tuple[int, ...] = (3, 8)) -> bytes:
+    """Open URL with retries on transient network timeouts/errors and HTTP 502/503/504."""
+    last_exc: Exception | None = None
+    for attempt in range(retries):
+        try:
+            with urllib.request.urlopen(req_factory(), timeout=timeout) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as exc:
+            if exc.code in (502, 503, 504) and attempt < retries - 1:
+                last_exc = exc
+                time.sleep(delays[min(attempt, len(delays) - 1)])
+                continue
+            raise
+        except (TimeoutError, urllib.error.URLError, OSError) as exc:
+            last_exc = exc
+            if attempt < retries - 1:
+                time.sleep(delays[min(attempt, len(delays) - 1)])
+                continue
+            raise
+    if last_exc is not None:
+        raise last_exc
+    raise RuntimeError("urlopen retry exhausted")
+
+
 def _post_olap_once(base_url: str, key: str, olap_cfg: dict) -> dict:
     olap_url = f"{base_url}/resto/api/v2/reports/olap?{urllib.parse.urlencode({'key': key})}"
-    req = urllib.request.Request(
-        olap_url,
-        data=json.dumps(olap_cfg).encode("utf-8"),
-        headers={"Content-Type": "application/json", "Accept": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=90) as resp:
-        return json.loads(resp.read().decode("utf-8", errors="replace"))
+    body_bytes = json.dumps(olap_cfg).encode("utf-8")
+
+    def make_req():
+        return urllib.request.Request(
+            olap_url,
+            data=body_bytes,
+            headers={"Content-Type": "application/json", "Accept": "application/json"},
+            method="POST",
+        )
+
+    raw_bytes = _urlopen_with_retry(make_req, timeout=90)
+    return json.loads(raw_bytes.decode("utf-8", errors="replace"))
 
 
 def fetch_contour_sales_detailed(
@@ -330,8 +358,8 @@ def fetch_contour_sales_detailed(
     auth_url = f"{base_url}/resto/api/auth?{auth_qs}"
     key = ""
     try:
-        with urllib.request.urlopen(urllib.request.Request(auth_url, method="GET"), timeout=30) as resp:
-            key = resp.read().decode("utf-8", errors="replace").strip()
+        key_bytes = _urlopen_with_retry(lambda: urllib.request.Request(auth_url, method="GET"), timeout=30)
+        key = key_bytes.decode("utf-8", errors="replace").strip()
     except urllib.error.HTTPError as exc:
         body = _redact(exc.read().decode("utf-8", errors="replace"), secrets)
         raise RuntimeError(f"{contour_name} auth HTTP {exc.code}: {body}") from None
